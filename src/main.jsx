@@ -11,7 +11,7 @@ import avatar from '../assets/avatar.svg'
 import {app,useApp,today,dateKey,byId,sets,Dialog} from './core'
 import {Home} from './home'
 import {Studio} from './studio'
-import {Practice,Games,Library,Journal,Mixed,Reader} from './collections'
+import {Practice,Games,Library,Journal,Mixed,Help} from './collections'
 import './style.css'
 
 const tabs=[['','Lộ trình',Map],['luyen-tap','Luyện tập',Target],['van-mau','Ván mẫu',Swords],['thu-vien','Thư viện',LibraryBig],['nhat-ky','Nhật ký',NotebookPen]]
@@ -21,7 +21,7 @@ function load(){
   try{return {...initial,...JSON.parse(localStorage.getItem(key))}}catch{return initial}
 }
 function Header({route}){
-  const {user,update,openBook}=useApp()
+  const {user,update,openHelp}=useApp()
   const [menu,setMenu]=useState(false)
   const [settings,show]=useState(false)
   const panel=useRef(null)
@@ -46,7 +46,7 @@ function Header({route}){
           <a href="#/nhat-ky"><ChartNoAxesColumn/>Tiến độ học</a>
           <a href="#/da-luu"><Bookmark/>Bài đã lưu</a>
           <button onClick={()=>show(true)}><Settings2/>Tùy chỉnh</button>
-          <button onClick={()=>openBook(5)}><BookOpen/>Ký hiệu cờ vua</button>
+          <button onClick={()=>openHelp('notation')}><BookOpen/>Ký hiệu cờ vua</button>
         </div>}
       </div>
     </div>
@@ -69,7 +69,7 @@ function App(){
   const [error,setError]=useState(false)
   const [hash,setHash]=useState(location.hash)
   const [view,setView]=useState({})
-  const [book,openBook]=useState(null)
+  const [help,openHelp]=useState(null)
   const from=useRef(null)
   const scrolls=useRef({})
   const [,route='',id,setNum,mode]=hash.split('/')
@@ -89,7 +89,7 @@ function App(){
         scrolls.current[prev]=scrollY
         if(location.hash.startsWith('#/hoc/'))from.current=prev
       }
-      setHash(location.hash);openBook(null)
+      setHash(location.hash);openHelp(null)
     }
     addEventListener('hashchange',navigate)
     return ()=>removeEventListener('hashchange',navigate)
@@ -104,7 +104,7 @@ function App(){
     mixed:n?{...u.mixed,[n]:{...u.mixed[n],[item.id]:today}}:u.mixed,
     activity:[...new Set([...u.activity,today])]
   }))
-  return <app.Provider value={{user,update,complete,openBook,view,setView,back,origin:from.current}}>
+  return <app.Provider value={{user,update,complete,openHelp,view,setView,back,origin:from.current}}>
     <Header route={active}/>
     {error&&<p role="alert">Trình duyệt đang chặn lưu tiến độ. Hãy xuất nhật ký trước khi đóng trang.</p>}
     <main className="wrap" key={hash}>
@@ -113,7 +113,7 @@ function App(){
       route==='van-mau'?<Games/>:route==='luyen-tap'?<Practice/>:route==='thu-vien'?<Library/>:
       route==='nhat-ky'||route==='da-luu'?<Journal saved={route==='da-luu'}/>:<Home/>}
     </main>
-    {book&&<Reader initial={book} close={()=>openBook(null)}/>}
+    {help&&<Help topic={help} close={()=>openHelp(null)}/>}
   </app.Provider>
 }
 createRoot(document.getElementById('root')).render(<App/>)

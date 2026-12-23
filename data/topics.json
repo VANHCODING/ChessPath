@@ -1,0 +1,194 @@
+[
+  {
+    "n": 1,
+    "section": "Nền tảng",
+    "title": "Dồn Vua ra biên",
+    "subtitle": "Chiếu hết với Hậu và Xe",
+    "intro": "Khi đối phương chỉ còn Vua, hãy đếm vùng Vua đó còn đi được. Một nước cắt bớt hai hàng có thể giá trị hơn một nước chiếu đẩy Vua về giữa. Tách việc thu hẹp vùng khỏi việc chiếu hết.",
+    "task": "Đổi màu quân, chơi từ ba vị trí khác nhau. Ghi số lần bỏ lỡ chiếu hết hoặc vô tình hết nước. Luyện thêm thế Hai Xe cầu thang trong Thư viện."
+  },
+  {
+    "n": 2,
+    "section": "Nền tảng",
+    "title": "Chống treo quân và tránh pat",
+    "subtitle": "Kiểm tra an toàn trước khi thả tay",
+    "intro": "Trước khi chọn nước của mình, dựng lại nước vừa đi của đối phương. Quân nào vừa mở đường, quân nào vừa mất bảo vệ? Sau khi chọn, tưởng tượng đã đi xong và nhìn bàn từ phía đối thủ.",
+    "task": "Sau mỗi nước dự định, chỉ ra nước chiếu nguy hiểm nhất của đối thủ, quân vừa bỏ bảo vệ và một cách phòng ngừa. Làm với cả 5 thế cờ của tuần này."
+  },
+  {
+    "n": 3,
+    "section": "Chiến thuật và tính biến",
+    "title": "Đòn đôi, ghim và xiên",
+    "subtitle": "Fork · Pin · Skewer",
+    "intro": "Đòn đôi tạo hai vấn đề trong một nhịp. Ghim lợi dụng quân phía sau khiến quân phía trước khó rời đi. Xiên đảo thứ tự, đẩy mục tiêu giá trị lớn phía trước để lấy quân phía sau.",
+    "task": "Tìm một thế xiên trong 5 bài tới. Viết tên quân đi trước, quân phải chạy và quân bị mất phía sau. Thử đổi vị trí hai mục tiêu rồi đánh giá lại."
+  },
+  {
+    "n": 4,
+    "section": "Chiến thuật và tính biến",
+    "title": "Mở đường cho quân đứng sau",
+    "subtitle": "Discovered attack · Double check",
+    "intro": "Khi hai quân cùng màu đứng trên một đường thẳng, hãy thử nhấc quân trước ra trong đầu. Nếu quân sau lập tức nhìn thấy mục tiêu, quân trước có thể đi với một nhiệm vụ độc lập.",
+    "task": "Che lời giải và tự vẽ lại hai đường chiếu. Sau đó bỏ một Tốt d7 hoặc f7 khỏi bàn, kiểm tra từng lối thoát mới trước khi kết luận."
+  },
+  {
+    "n": 5,
+    "section": "Chiến thuật và tính biến",
+    "title": "Kéo quân phòng thủ khỏi vị trí",
+    "subtitle": "Deflection · Decoy · Interference",
+    "intro": "Một quân có thể giữ nhiều việc cùng lúc. Trước khi thí quân, xác định đúng người gác cửa và ô nó đang giữ. Muốn dụ vào một ô, tìm phần thưởng đối thủ khó từ chối. Muốn kéo đi, tìm nhiệm vụ đối thủ buộc phải làm trước.",
+    "task": "Viết lại từng quân phòng thủ và nhiệm vụ của nó. Phân biệt dụ quân vào ô xấu, kéo khỏi nhiệm vụ và chen quân vào giữa hai quân đang liên lạc."
+  },
+  {
+    "n": 6,
+    "section": "Chiến thuật và tính biến",
+    "title": "Tính biến mà không đoán mò",
+    "subtitle": "Candidate moves · CCT · Nước xen",
+    "intro": "Chọn hai hoặc ba nước ứng viên. Quét chiếu, ăn quân, đe dọa theo thứ tự CCT cho cả hai phía. Sau đó xét thêm một nước yên tĩnh cải thiện quân. Tính đến khi các đòn cưỡng bức chính đã hết rồi so thế cuối.",
+    "task": "Đặt đồng hồ 4 phút. Viết biến chính, một phản ứng khác của đối thủ và đánh giá cuối mỗi biến. Khi xem máy, xác định nước đầu tiên bạn đã không nghĩ tới."
+  },
+  {
+    "n": 7,
+    "section": "Khai cuộc",
+    "title": "Ván Ý và Tây Ban Nha",
+    "subtitle": "Trắng đi 1.e4",
+    "intro": "Trung tâm e4, d4, e5, d5 quyết định đường di chuyển của phần lớn quân nhẹ. Mỗi nhịp đầu nên làm được ít nhất một việc cụ thể như tranh ô, đưa quân ra, bảo vệ Vua hoặc đối phó một đe dọa thật.",
+    "task": "Chơi ba ván từ sau 3.Bc4. Mỗi khi đối thủ ra ngoài dòng mẫu, ghi đúng nước lệch đầu tiên và một mục tiêu còn nguyên. Xem thêm các nhánh 1.e4 trong Thư viện."
+  },
+  {
+    "n": 8,
+    "section": "Khai cuộc",
+    "title": "London và Gambit Hậu từ chối",
+    "subtitle": "Hai cách xây trung tâm bằng d4",
+    "intro": "London đưa Tượng c1 ra trước khi khép chuỗi Tốt e3. Trong Gambit Hậu từ chối, Đen chấp nhận khóa Tượng c8 tạm thời để giữ trung tâm. So khoản lợi trước mắt với việc phải giải phóng quân ấy về sau.",
+    "task": "Dựng hai sơ đồ sau 8 nước. Đánh dấu Tượng c1 của Trắng và Tượng c8 của Đen. Nêu một nước giải phóng cho quân kém hoạt động hơn ở mỗi sơ đồ."
+  },
+  {
+    "n": 9,
+    "section": "Khai cuộc",
+    "title": "Đáp 1.e4 bằng quân Đen",
+    "subtitle": "Caro-Kann và Hai Mã",
+    "intro": "Chọn một cách đáp chính để luyện nhiều lần. Caro-Kann dùng c6 chuẩn bị d5 và thường cho Tượng c8 ra sớm. Sau e5 đối xứng, việc bảo vệ f7 và phối hợp phát triển trở nên cấp bách hơn.",
+    "task": "Đánh một ván cầm Đen ở mỗi cấu trúc. Sau nước 10, tự chấm an toàn Vua, quân còn nằm ở nhà và nước phá trung tâm đáng chuẩn bị."
+  },
+  {
+    "n": 10,
+    "section": "Tàn cuộc",
+    "title": "Đối vị và ô chủ chốt",
+    "subtitle": "Tàn cuộc Vua và Tốt",
+    "intro": "Hai Vua cách nhau một ô trên cùng hàng hoặc cột tạo đối vị trực tiếp. Nếu chỉ được đi Vua, phía đến lượt thường phải nhường một ô. Tốt còn nước chờ có thể thay đổi kết quả.",
+    "task": "Tự đổi Vua g6 sang h6 và giải lại với cả hai lượt đi. Sau đó đưa Vua trắng vào vùng tranh chấp và chỉ ra lúc nào hình vuông không còn đủ để kết luận."
+  },
+  {
+    "n": 11,
+    "section": "Tàn cuộc",
+    "title": "Một nhịp trong cuộc đua Tốt",
+    "subtitle": "Tam giác · Zugzwang · Tốt thông",
+    "intro": "Một vị trí có thể tốt khi đến lượt đối thủ và khó xử khi đến lượt mình. Nếu Vua bạn có ba ô an toàn còn Vua kia chỉ có hai ô giữ được thế, hãy thử quay lại vị trí cũ sau ba bước.",
+    "task": "Chơi lại bài tam giác, ghi sau mỗi nước ai kiểm soát c6 và d6. Với cuộc đua, đếm cả những nước phong cấp kèm chiếu có thể làm đối phương mất lượt."
+  },
+  {
+    "n": 12,
+    "section": "Tàn cuộc",
+    "title": "Lucena và Philidor",
+    "subtitle": "Tàn cuộc Xe ở cả hai phía",
+    "intro": "Hơn một Tốt chưa đủ nếu Vua luôn bị chiếu. Khi tấn công, tìm một tấm chắn cho Vua. Khi phòng thủ, tạo đủ khoảng cách để Xe chiếu từ sau hoặc từ bên mà Vua đối thủ không kịp đuổi.",
+    "task": "Luyện tới khi thắng Lucena và hòa Philidor ba lần ở cả hai màu bàn. Khi đối thủ đổi cách chiếu, đánh dấu ô bạn muốn dùng để dựng cầu."
+  },
+  {
+    "n": 13,
+    "section": "Tàn cuộc",
+    "title": "Màu ô và quân nhẹ",
+    "subtitle": "Tượng sai màu · Hai Tượng · Tượng và Mã",
+    "intro": "Đếm vật chất trước rồi hỏi liệu còn đường thắng hợp lệ hay không. Với Tốt biên, màu góc phong cấp có thể quyết định cả ván dù bên mạnh hơn hẳn một Tượng.",
+    "task": "Xếp lại hình cuối không nhìn bàn mẫu. Bỏ lần lượt Mã rồi Tượng để tìm ô thoát xuất hiện. Hai Mã không thể ép chiếu hết Vua trần nếu đối thủ phòng thủ chính xác."
+  },
+  {
+    "n": 14,
+    "section": "Chiến lược trung cuộc",
+    "title": "Đọc thế cờ trước khi lập kế hoạch",
+    "subtitle": "Bảy yếu tố và quân kém hoạt động nhất",
+    "intro": "Kiểm tra vật chất, an toàn Vua, hoạt động quân, cấu trúc Tốt, trung tâm, đường mở và quyền chủ động. Chọn yếu tố cấp bách nhất. Nếu Vua có thể bị chiếu hết, đừng dành nhịp cải thiện một Tốt yếu xa chiến trường.",
+    "task": "Trước 3 nước trung cuộc tiếp theo của bạn, ghi đúng một điểm yếu đối phương và một quân của mình cần đổi chỗ. Sau ván xem ưu tiên nào quan trọng hơn."
+  },
+  {
+    "n": 15,
+    "section": "Chiến lược trung cuộc",
+    "title": "Cấu trúc Tốt quyết định hướng chơi",
+    "subtitle": "IQP · Carlsbad · Pawn break",
+    "intro": "Tốt đi không lùi được. Sau mỗi lần đổi Tốt, tìm cột vừa mở, ô không thể được Tốt bảo vệ nữa và bên nào có thể đưa quân đến trước. Cùng một điểm yếu có thể đổi lấy đường tấn công có ích.",
+    "task": "Vẽ lại chỉ các Tốt của hai hình. Ghi ô có thể làm tiền đồn, một đòn phá và quân đối phương sẽ được lợi nếu bạn mở cột quá sớm."
+  },
+  {
+    "n": 16,
+    "section": "Chiến lược trung cuộc",
+    "title": "Tấn công Vua bằng lực lượng đủ mạnh",
+    "subtitle": "Mở đường · Hy sinh · Nhịp chiếu",
+    "intro": "Đếm quân thật sự có đường tới Vua địch trong một đến hai nhịp. So với quân có thể về phòng thủ. Trước khi hy sinh, phải có phương án nếu đối phương từ chối ăn và lối thoát khi chuỗi chiếu dừng.",
+    "task": "Làm bài 076–080. Ở mỗi hình, chỉ ra quân cuối cùng tham gia tấn công. Khi gặp mẫu Bxh7+, kiểm tra trước đường của Hậu, Mã và Xe, kể cả khi Vua từ chối ăn."
+  },
+  {
+    "n": 17,
+    "section": "Chiến lược trung cuộc",
+    "title": "Phòng thủ và ngăn kế hoạch đối thủ",
+    "subtitle": "Prophylaxis · Phản công trung tâm",
+    "intro": "Thử cho đối thủ thêm một lượt tưởng tượng. Họ muốn đi gì? Có ba cách đáp đáng so là chặn đường, đổi quân tấn công và tạo đe dọa mạnh hơn. Một nước phòng thủ tốt còn cải thiện vị trí cho quân mình.",
+    "task": "Lấy một ván thua của bạn. Lùi hai lượt trước khi thế cờ sụp đổ, ghi ba đe dọa thật của đối thủ rồi tìm ít nhất hai cách phòng thủ."
+  },
+  {
+    "n": 18,
+    "section": "Chiến lược trung cuộc",
+    "title": "Chuyển ưu thế thành kết quả",
+    "subtitle": "Đổi quân · Xâm nhập · Tốt thông xa",
+    "intro": "Đừng tự động đổi hết quân khi hơn vật chất. Hình dung bàn sau cuộc đổi, đếm lại Tốt thông, vị trí hai Vua và khả năng dựng pháo đài. Khi giữ Xe tạo nhiều đe dọa hơn, hãy để nó hoạt động.",
+    "task": "So ván V07 và V11. Ghi một thời điểm mỗi bên có thể ăn Tốt nhưng phải cân nhắc giữ nhịp cho Xe hoặc Vua. Giải lại sau một tuần từ phía phòng thủ."
+  },
+  {
+    "n": 19,
+    "section": "Học từ ván mẫu",
+    "title": "Đọc một ván tấn công cổ điển",
+    "subtitle": "V01–V03 · Dừng hình và dự đoán",
+    "intro": "Chơi lại ván cờ và dừng trước một nước quan trọng. Viết tên hai ứng viên, đòn đáp tốt nhất và kết quả dự kiến. Khi mở biên bản, đánh dấu ý tưởng mình bỏ qua, kể cả khi đã đoán đúng nước.",
+    "task": "Đọc V01, V02, V03. Với mỗi ván hãy vẽ đường chiếu quyết định và ghi quân nào phải rời đi trước để đường đó mở ra."
+  },
+  {
+    "n": 20,
+    "section": "Học từ ván mẫu",
+    "title": "Đánh giá một quyết định hy sinh",
+    "subtitle": "V04, V05, V10 · Tính cả nhánh từ chối",
+    "intro": "Tách quyết định bỏ vật chất khỏi cảm giác thích một nước đẹp. Ghi vật chất bỏ ra, số nhịp chiếu thu được, vị trí Vua và phương án nếu đối thủ bỏ qua mồi. Dừng ở một thế bạn thực sự đánh giá được.",
+    "task": "Với V04, V05 và V10, đánh dấu một nhánh từ chối hy sinh. Tự chấm theo việc bạn dự đoán được phản ứng mạnh của đối thủ, kể cả khi khác ván thật."
+  },
+  {
+    "n": 21,
+    "section": "Học từ ván mẫu",
+    "title": "Học từ một nước yên tĩnh",
+    "subtitle": "V06–V09, V11–V12 · So sánh kế hoạch",
+    "intro": "Để thấy tác dụng của một nước không chiếu và không ăn, hãy so hai danh sách nước hợp lý của đối thủ trước và sau nó. Chỉ cần một quân bị khóa cũng có thể làm cả thế cờ khó xoay xở.",
+    "task": "Luân phiên một ván thắng và một ván hòa. Viết lại kế hoạch của bên phòng thủ trong V08 hoặc V12. Sau đó chọn một nước chờ từ V06 và giải thích bằng tên ô cụ thể."
+  },
+  {
+    "n": 22,
+    "section": "Thực chiến và tự kiểm tra",
+    "title": "Tư duy khi đồng hồ chạy",
+    "subtitle": "Thực chiến 15+10 · Phân bổ thời gian",
+    "intro": "Một lượt có thể dùng ít thời gian khi chỉ có một cách hợp lệ. Nên đầu tư thời gian ở ngã rẽ khó đảo ngược như đổi Hậu, phá Tốt, hy sinh hoặc chuyển tàn cuộc. Giữ riêng vài giây để kiểm tra nước đáp của đối thủ.",
+    "task": "Chơi một ván 15+10. Ghi thời gian còn lại sau nước 10, 20 và 30 cùng thời điểm dùng lâu nhất. Phân biệt thiếu thời gian vì khai cuộc với thiếu thời gian do tính lặp."
+  },
+  {
+    "n": 23,
+    "section": "Thực chiến và tự kiểm tra",
+    "title": "Tự phân tích trước khi bật máy",
+    "subtitle": "Tìm quyết định sai đầu tiên",
+    "intro": "Từ biên bản ván của bạn, chọn ba thời điểm còn phân vân. Tắt đánh giá. Viết điều bạn nghĩ khi chơi, hai ứng viên bị bỏ qua và nước đáp làm thay đổi kết luận. Mở máy sau khi đã có giả thuyết.",
+    "task": "Tạo một thế ôn tập từ lỗi của bạn. Ghi số nước, bên đi, lý do sai và một tín hiệu nhận biết. Làm lại sau 1 ngày, 7 ngày và 30 ngày."
+  },
+  {
+    "n": 24,
+    "section": "Thực chiến và tự kiểm tra",
+    "title": "Bài kiểm tra chuyển giao",
+    "subtitle": "Từ tổ hợp cưỡng bức đến tàn cuộc",
+    "intro": "Đây là tuần tự kiểm tra. Giải không di chuyển quân. Tự ghi nước đề xuất, phương án phòng thủ tốt nhất bạn thấy, đánh giá sau biến và thời gian đã dùng. Mở đáp án sau khi hoàn thành cả năm bài.",
+    "task": "Hoàn thành bài 116–120 và chơi hai ván chậm. Tự chấm trong Nhật ký. Dùng hai lỗi tái diễn nhiều nhất để chọn nội dung cho tháng kế tiếp."
+  }
+]

@@ -1,6 +1,6 @@
-import {useState,useEffect,useRef} from 'react'
-import {ArrowLeft,ArrowRight,BookOpen,CalendarDays,ChevronRight,ChevronLeft,Download,Dices,Plus,Minus,NotebookPen,Play,Swords,Target,Check} from 'lucide-react'
-import {puzzles,weeks,games,extra,sets,pages,toc,byId,study,pdf,guide,today,dateKey,formatDay,useApp,pad,norm,pathFor,levels,ItemRow,Empty,PageTitle,DownloadButton,IconButton,SearchBox,Select,Tabs,Dialog,Thumb,exportCSV} from './core'
+import {useState} from 'react'
+import {ArrowLeft,ArrowRight,BookOpen,CalendarDays,ChevronRight,Download,Dices,NotebookPen,Play,Swords,Target,Check} from 'lucide-react'
+import {puzzles,weeks,games,extra,sets,byId,study,today,dateKey,formatDay,useApp,pad,norm,pathFor,levels,ItemRow,Empty,PageTitle,DownloadButton,SearchBox,Select,Tabs,Dialog,Thumb,exportCSV} from './core'
 
 export function Practice(){
   const {user,view,setView}=useApp()
@@ -58,73 +58,51 @@ export function Games(){
   </>
 }
 
-export function Reader({initial,close}){
-  const [page,turn]=useState(initial)
-  const [zoom,setZoom]=useState(1)
-  const [q,search]=useState('')
-  const scroll=useRef(null)
-  useEffect(()=>{scroll.current?.scrollTo(0,0)},[page])
-  useEffect(()=>{
-    function key(e){
-      if(e.target.closest('input,select'))return
-      if(e.key==='ArrowLeft')turn(p=>Math.max(1,p-1))
-      if(e.key==='ArrowRight')turn(p=>Math.min(120,p+1))
-    }
-    window.addEventListener('keydown',key)
-    return ()=>window.removeEventListener('keydown',key)
-  },[])
-  const info=pages[page-1]
-  return <Dialog title="Giáo trình cờ vua" wide close={close}>
-    <div className="reader-toolbar">
-      <IconButton title="Trang trước" disabled={page===1} onClick={()=>turn(page-1)}><ChevronLeft/></IconButton>
-      <Select title="Chọn trang" value={page} onChange={s=>turn(+s)}>{pages.map((p,i)=><option value={i+1} key={i}>{i+1} / 120</option>)}</Select>
-      <IconButton title="Trang sau" disabled={page===120} onClick={()=>turn(page+1)}><ChevronRight/></IconButton>
-      <IconButton title="Thu nhỏ" onClick={()=>setZoom(zoom-0.5)} disabled={zoom<=1}><Minus/></IconButton>
-      <IconButton title="Phóng to" onClick={()=>setZoom(zoom+0.5)} disabled={zoom>=3}><Plus/></IconButton>
-      <DownloadButton path={pdf} className="text-btn push">PDF</DownloadButton>
-    </div>
-    <div className="reader">
-      <aside><SearchBox value={q} onChange={search} placeholder="Tìm trong 120 trang"/>
-        <div className="toc">{q?pages.map((p,i)=>norm(p.text).includes(norm(q))&&<button key={i} onClick={()=>turn(i+1)}>{i+1}. {p.title}</button>):toc.filter(t=>t[0]<3).map(([level,title,n],i)=><button key={i} className={(level===1?'section ':'')+(page===n?'accent':'')} onClick={()=>turn(n)}>{title}</button>)}
-          {q&&!pages.some(p=>norm(p.text).includes(norm(q)))&&<Empty/>}</div>
-      </aside>
-      <div className="reader-scroll" ref={scroll}>
-        <div className="page-image" style={{width:zoom*100+'%'}}>
-          <img src={'data:image/webp;base64,'+window.bookImages[page-1]} alt={'Trang '+page+' · '+info.title}/>
-          {info.links.map(({dest,rect:[l,t,w,h]},i)=>{
-            const props={style:{left:l+'%',top:t+'%',width:w+'%',height:h+'%'},title:typeof dest==='number'?'Trang '+dest:dest}
-            return typeof dest==='number'?<button key={i} {...props} onClick={()=>turn(dest)}/>:<a key={i} {...props} href={dest} target="_blank" rel="noreferrer"/>
-          })}
-          <span className="sr-only">{info.text}</span>
-        </div>
-      </div>
-    </div>
+const helpTopics={
+  method:{title:'Cách học một thế cờ',steps:[
+    ['Đọc thế cờ','Xác định bên đi. Đối phương đang dọa gì? Quân nào thiếu bảo vệ?'],
+    ['Chọn hai nước','Tìm các nước chiếu, bắt quân hoặc tạo đe dọa. Nếu chưa có đòn chiến thuật, hãy cải thiện quân ít hoạt động nhất.'],
+    ['Tính nước đáp','Với từng lựa chọn, tìm cách đối phương có thể khiến kế hoạch của bạn thất bại. So sánh hai thế cuối.'],
+    ['Thử trên bàn','Chạm quân rồi chạm ô đích hoặc kéo thả. Mở Nhật ký để ghi nhận xét, tự chấm điểm và ôn lại sau 1, 7 và 30 ngày.']
+  ]},
+  notation:{title:'Ký hiệu cờ vua',steps:[
+    ['K, Q, R, B, N','Vua, Hậu, Xe, Tượng, Mã. Ví dụ, Nf3 là Mã đến f3. Nước Tốt không có chữ cái tên quân, như e4.'],
+    ['x, +, #','Bắt quân, chiếu, chiếu hết. Bxf7+ nghĩa là Tượng bắt quân ở f7 và chiếu.'],
+    ['O-O và O-O-O','Nhập thành gần và nhập thành xa. Trên bàn cờ hãy chọn Vua rồi chọn ô đích của Vua.'],
+    ['e8=Q','Tốt đến e8 và phong Hậu. Bạn cũng có thể chọn Xe, Tượng hoặc Mã.'],
+    ['Nbd2 và 3... Nc6','Nbd2 là Mã từ cột b đến d2. Ba dấu chấm chỉ lượt Đen đi nước thứ ba.']
+  ]},
+  score:{title:'Tự chấm trên thang 3 điểm',steps:[
+    ['1 điểm cho nước đi','Bạn đã chọn được một nước hợp lệ, đúng mục tiêu trước khi xem lời giải.'],
+    ['1 điểm cho nước đáp','Bạn dự đoán được cách đối phương phản bác mạnh nhất. Nếu chiếu hết ngay, hãy chỉ ra vì sao Vua không thể chạy, chắn hoặc bắt quân đang chiếu.'],
+    ['1 điểm cho kết luận','Bạn giải thích được thế cuối dựa vào số quân, độ an toàn của Vua và khả năng hoạt động của hai bên.']
+  ]}
+}
+export function Help({topic,close}){
+  const {title,steps}=helpTopics[topic]
+  return <Dialog title={title} close={close}>
+    <div className="study-help">{steps.map(([name,body])=><section key={name}><strong>{name}</strong><p>{body}</p></section>)}</div>
   </Dialog>
 }
-
 export function Library(){
-  const {view,setView,openBook}=useApp()
+  const {view,setView,openHelp}=useApp()
   const tab=view.library||0
   return <>
-    <PageTitle title="Thư viện" desc="Giáo trình, các nhánh khai cuộc và thế cờ bổ sung.">
-      <DownloadButton path="CHESS.zip">Tải 104 tệp gốc</DownloadButton>
+    <PageTitle title="Thư viện" desc="14 nhánh khai cuộc và 11 thế cờ bổ sung.">
+      <DownloadButton path="CHESS.zip">Tải bộ luyện tập</DownloadButton>
     </PageTitle>
-    <Tabs items={['Giáo trình','Khai cuộc','Thế bổ sung','Tệp và nguồn']} value={tab} onChange={library=>setView(v=>({...v,library}))}/>
-    {!tab&&<>
-      <section className="paper book-intro"><img src={'data:image/webp;base64,'+window.bookImages[0]} alt="Bìa giáo trình"/>
-        <div><h2>Cờ vua · Tự tìm nước đi</h2><p>Giáo trình nâng cao gồm 120 trang. Chọn một mục bên dưới hoặc tìm trong sách.</p>
-          <div className="actions"><button className="btn primary" onClick={()=>openBook(1)}><BookOpen/>Đọc giáo trình</button><DownloadButton path={pdf}>Tải PDF</DownloadButton></div>
-        </div>
-      </section>
-      <div className="grid-list">{toc.filter(([l,,n])=>l===1||(n<7||n>=115)&&l===2).map(([,title,n],i)=><button className="paper chapter" key={i} onClick={()=>openBook(n)}>{title}<small className="push">Tr. {n}</small></button>)}</div>
-    </>}
-    {tab===1||tab===2?<div className="grid-list">{(tab===1?extra.slice(11):extra.slice(0,11)).map((x,i)=><ItemRow item={x} key={x.id} meta={(tab===1?'Khai cuộc ':'Thế bổ sung ')+pad(i+1)} save/>)}</div>:null}
-    {tab===3&&<div className="paper source-list">
-      <h3>Bộ tài liệu gốc</h3><p>98 tệp PGN, giáo trình PDF, hai bảng CSV, hai tệp văn bản và bàn cờ HTML. Các bảng đối chiếu có chứa đáp án.</p>
-      <div className="actions">{['00_BAT_DAU.txt','FEN_120_bai.txt','Bang_tra_va_nhat_ky.csv','Nguon_va_doi_chieu.csv','Luyen_co_offline.html'].map(path=><DownloadButton key={path} path={path}>{path}</DownloadButton>)}</div>
-      <details><summary>Hướng dẫn gốc</summary><pre>{guide}</pre></details>
+    <Tabs items={['Khai cuộc','Thế bổ sung',HAS_FILES?'Tệp và nguồn':'Nguồn']} value={tab} onChange={library=>setView(v=>({...v,library}))}/>
+    {tab<2?<div className="grid-list">{(tab===0?extra.slice(11):extra.slice(0,11)).map((x,i)=><ItemRow item={x} key={x.id} meta={(tab===0?'Khai cuộc ':'Thế bổ sung ')+pad(i+1)} save/>)}</div>:
+    <div className="paper source-list">
+      {HAS_FILES&&<>
+        <h3>Bộ luyện tập</h3>
+        <p>98 tệp PGN, hai bảng CSV, hai tệp văn bản và một bàn cờ ngoại tuyến. Bảng đối chiếu có chứa lời giải.</p>
+        <div className="actions">{['00_BAT_DAU.txt','FEN_120_bai.txt','Bang_tra_va_nhat_ky.csv','Nguon_va_doi_chieu.csv','Luyen_co_offline.html'].map(path=><DownloadButton key={path} path={path}>{path}</DownloadButton>)}</div>
+      </>}
+      <h3>Nguồn dữ liệu</h3>
+      <p>84 bài từ <a href="https://database.lichess.org/#puzzles" target="_blank" rel="noreferrer">Lichess Open Database</a> (CC0). Biên bản ván mẫu từ PGN Mentor qua <a href="https://github.com/rozim/ChessData/tree/master/PgnMentor" target="_blank" rel="noreferrer">ChessData</a>. Các gợi ý Stockfish 19 là kết quả phân tích có sẵn.</p>
       <p>Hình quân cờ <a target="_blank" rel="noreferrer" href="https://commons.wikimedia.org/wiki/File:Chess_klt45.svg">Cburnett</a> qua python-chess, giữ nguyên hình dáng theo <a target="_blank" rel="noreferrer" href="https://creativecommons.org/licenses/by-sa/3.0/">CC BY-SA 3.0</a>. 84 bài từ Lichess Open Database (CC0).</p>
-      <button className="text-btn" onClick={()=>openBook(120)}>Xem toàn bộ nguồn ở trang 120 <ArrowRight/></button>
+      <button className="text-btn" onClick={()=>openHelp('notation')}>Ký hiệu cờ vua <ArrowRight/></button>
       <details><summary>Giấy phép phần mềm và phông chữ</summary><pre>{LICENSES}</pre></details>
     </div>}
   </>

@@ -1,11 +1,11 @@
 import {useEffect,useMemo,useState,useRef} from 'react'
 import {Chess} from 'chess.js'
-import {ArrowLeft,ArrowRight,BookOpen,Check,ChevronRight,ChevronLeft,ChevronsLeft,ChevronsRight,Play,Pause,Lightbulb,RotateCcw,Copy,Eye,RefreshCcw,List,GitBranch, CircleHelp, Trophy} from 'lucide-react'
+import {ArrowLeft,ArrowRight,Check,ChevronRight,ChevronLeft,ChevronsLeft,ChevronsRight,Play,Pause,Lightbulb,RotateCcw,Copy,Eye,RefreshCcw,List,GitBranch, CircleHelp, Trophy} from 'lucide-react'
 import {useApp,pad,weeks,sets,extra,games,puzzles,IconButton,DownloadButton,Save,Select,Tabs,levels,pathFor,Dialog,ItemRow,sequence,today,formatDay,dateKey} from './core'
 import {position,Board} from './board'
 
 function JournalForm({item}){
-  const {user,update,openBook}=useApp()
+  const {user,update,openHelp}=useApp()
   const note=user.notes[item.id]||{}
   const save=patch=>update(u=>({...u,notes:{...u.notes,[item.id]:{...note,date:today,...patch}}}))
   const field=(key,name)=><label className="field">{name}<textarea rows="2" value={note[key]||''} onChange={e=>save({[key]:e.target.value})}/></label>
@@ -15,7 +15,7 @@ function JournalForm({item}){
     {puzzle&&<>{field('candidates','Hai nước ứng viên')}{field('reply','Đáp trả dự kiến')}</>}
     {field('error',puzzle?'Đánh giá cuối và lỗi cần nhớ':'Ghi chú của bạn')}
     {puzzle&&<>
-      <div className="row"><b>Tự chấm điểm</b><button className="text-btn" onClick={()=>openBook(119)}>Cách chấm <CircleHelp/></button></div>
+      <div className="row"><b>Tự chấm điểm</b><button className="text-btn" onClick={()=>openHelp('score')}>Cách chấm <CircleHelp/></button></div>
       <div className="score">{[0,1,2,3].map(i=><button key={i} className={note.score===i?'active':''} onClick={()=>save({score:note.score===i?null:i})}>{i}/3</button>)}</div>
       <b>Lịch ôn tập</b>
       {[1,7,30].map(d=><label key={d} className="review"><input type="checkbox" checked={!!note['d'+d]} onChange={e=>save({['d'+d]:e.target.checked?today:''})}/>Sau {d} ngày <span className="push">{note['d'+d]?'Đã ôn '+formatDay(note['d'+d]):formatDay(dateKey(d,start))}</span></label>)}
@@ -39,7 +39,7 @@ function sanLabel(item,i,move){
   return (Number(fen[5])+Math.floor(offset/2))+(offset%2?'... ':'. ')+move.san
 }
 export function Studio({item,set,solved}){
-  const {user,complete,update,openBook,back,origin}=useApp()
+  const {user,complete,update,back,origin}=useApp()
   const isPuzzle=item.type==='puzzle'
   const lesson=item.type==='lesson'
   const isGame=item.type==='game'
@@ -189,7 +189,7 @@ export function Studio({item,set,solved}){
         <div className="row"><b className="accent">{num}</b><div className="push">{done&&<span className="complete"><Check/>Đã học</span>}<Save item={item}/></div></div>
         <h1>{title}</h1>
         {isGame&&<p>{item.head.White} – {item.head.Black} · {item.head.Site}, {item.head.Date.slice(0,4)}</p>}
-        <Tabs items={['Hướng dẫn','Nhật ký','Tài liệu']} value={tab} onChange={setTab}/>
+        <Tabs items={['Hướng dẫn','Nhật ký','Thế cờ']} value={tab} onChange={setTab}/>
         {tab===0?<div className="guide">
           {isGame?<>{!!pauseIndex&&!predicting&&<button className="text-btn" onClick={()=>{experiment(null);go(pauseIndex)}}><CircleHelp/>Đến câu hỏi dừng ván</button>}
             {atEnd&&<p>Kết quả {item.head.Result}</p>}</>:
@@ -222,8 +222,6 @@ export function Studio({item,set,solved}){
             </div>
           </>}
         </div>:tab===1?<JournalForm item={item}/>:<div className="resources">
-          <button className="btn pale" onClick={()=>openBook(item.page)}><BookOpen/>Giáo trình · trang {item.page}</button>
-          {item.answerPage&&<button className="btn secondary" onClick={()=>openBook(item.answerPage)}>Lời giải · trang {item.answerPage}</button>}
           {item.promptFile&&<DownloadButton path={quiz?.file||item.promptFile}>Đề bài PGN</DownloadButton>}
           <DownloadButton path={quiz?.answers||item.file}>{isPuzzle?'Lời giải PGN':'Tải PGN'}</DownloadButton>
           {item.head.Source&&<a className="text-btn" target="_blank" rel="noreferrer" href={item.head.Source}>Xem nguồn</a>}

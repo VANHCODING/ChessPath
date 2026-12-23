@@ -1,6 +1,6 @@
 import {useMemo,useState,useEffect} from 'react'
 import {CalendarDays, BookOpen, Puzzle, Zap, Play, ChevronDown,Check, Target, Maximize2, ArrowRight,Lightbulb, ListFilter, RotateCcw, Trophy, BookOpenText} from 'lucide-react'
-import {daily,study,byId,useApp,pad,weeks,Thumb,Select,IconButton,ItemRow,pathFor} from './core'
+import {daily,study,byId,useApp,pad,weeks,Thumb,Select,ItemRow,pathFor} from './core'
 import {Board,position} from './board'
 
 function Daily(){
@@ -40,7 +40,7 @@ function Daily(){
   </section>
 }
 export function Home(){
-  const {user,view,setView,openBook}=useApp()
+  const {user,view,setView,openHelp}=useApp()
   const {filter='',expanded=0}=view.home||{}
   const change=part=>setView(v=>({...v,home:{...v.home,...part}}))
   const sections=[...new Set(weeks.map(w=>w.section))]
@@ -59,7 +59,7 @@ export function Home(){
         <div className="progress-line"><div className="progress"><div style={{width:pct+'%'}}/></div>{pct}% hoàn thành</div>
         <div className="actions">
           <a className="btn start" href={pathFor(next)}><Play size={18} fill="currentColor"/>{total===study.length?'Học lại':user.last||total?'Tiếp tục học':'Bắt đầu học'}</a>
-          <button className="book-link" onClick={()=>openBook(1)}><BookOpenText/>Xem giáo trình</button>
+          <button className="help-link" onClick={()=>openHelp('method')}><BookOpenText/>Cách học</button>
         </div>
       </div>
     </section>
@@ -89,14 +89,14 @@ export function Home(){
             {open&&<div className="week-open">
               <p>{w.intro}</p>
               {w.items.map(x=><ItemRow item={x} key={x.id} meta={x.type==='lesson'?'Bài học '+x.num:x.id+' · Mức '+x.level}/>)}
-              <button className="text-btn" onClick={()=>openBook(w.items[0].page)}>Đọc tuần {pad(w.n)} trong giáo trình <ArrowRight/></button>
+              <a className="text-btn" href={pathFor(w.items.find(x=>!user.done[x.id])||w.items[0])}>Vào học tuần {pad(w.n)} <ArrowRight/></a>
             </div>}
           </article>
         })}
       </section>
       <aside className="side-col">
         <Daily/>
-        <section className="paper method"><h3><Target/>Cách luyện tập</h3><p>Tìm hai nước ứng viên, thử lời đáp mạnh nhất của đối thủ rồi so sánh thế cờ cuối.</p><button onClick={()=>openBook(2)} className="text-btn">Xem phương pháp <ArrowRight/></button></section>
+        <section className="paper method"><h3><Target/>Cách luyện tập</h3><p>Tìm hai nước ứng viên, thử lời đáp mạnh nhất của đối thủ rồi so sánh thế cờ cuối.</p><button onClick={()=>openHelp('method')} className="text-btn">Xem phương pháp <ArrowRight/></button></section>
       </aside>
     </div>
   </div>

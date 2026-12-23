@@ -3,7 +3,7 @@ import {Bookmark,ChevronDown,ChevronRight,Check,Search,X,Download,BookOpen,Targe
 import {unzipSync} from 'fflate'
 import course from '../data/course.json'
 
-export const {weeks,games,extra,sets,guide,pages,toc,pdf}=course
+export const {weeks,games,extra,sets}=course
 export const study = weeks.flatMap(w=>w.items)
 export const puzzles = study.filter(x=>x.type==='puzzle')
 export const byId=Object.fromEntries([...study,...games,...extra].map(x=>[x.id,x]))
@@ -36,13 +36,13 @@ export function original(path){
   if(path==='CHESS.zip') return download(path,sourceBytes(),'application/zip')
   const data=unzipSync(sourceBytes(),{filter:f=>f.name===path||f.name.endsWith('/'+path)})
   const file=Object.keys(data)[0]
-  if(file) download(file.split('/').pop(),data[file],file.endsWith('.pdf')?'application/pdf':undefined)
+  if(file) download(file.split('/').pop(),data[file])
   else window.alert('Không tìm thấy tệp. Bạn có thể tải cả bộ trong Thư viện.')
 }
 export function exportCSV(user){
   const rows=[course.csv,...puzzles.map(p=>{
     const n=user.notes[p.id]||{}
-    return [p.id,p.week,p.title,p.level,p.fen.split(' ')[1]==='w'?'Trắng':'Đen',p.page,p.answerPage,p.question,p.fen,n.candidates,n.reply,n.score,n.error,...[1,7,30].map(d=>n['d'+d]?formatDay(n['d'+d]):'')]
+    return [p.id,p.week,p.title,p.level,p.fen.split(' ')[1]==='w'?'Trắng':'Đen',p.question,p.fen,n.candidates,n.reply,n.score,n.error,...[1,7,30].map(d=>n['d'+d]?formatDay(n['d'+d]):'')]
   })]
   const quote=value=>'"'+String(value??'').replace(/^\s*[=+\-@]/,"'$&").replaceAll('"','""')+'"'
   download('Nhat-ky-ChessPath.csv','\ufeff'+rows.map(r=>r.map(quote).join(',')).join('\r\n'),'text/csv;charset=utf-8')
@@ -67,14 +67,14 @@ export function Select({title,value,onChange,children,icon}){
 export function SearchBox({value,onChange,placeholder}){
   return <label className="search"><Search size={18}/><input type="search" placeholder={placeholder} aria-label={placeholder} value={value} onChange={e=>onChange(e.target.value)}/></label>
 }
-export function Dialog({title,close,children,wide=false}){
+export function Dialog({title,close,children}){
   const ref=useRef(null)
   useEffect(()=>{
     const d=ref.current
     d.showModal()
     return ()=>d.close()
   },[])
-  return <dialog aria-label={title} className={wide?'wide':''} ref={ref} onCancel={e=>{e.preventDefault();close()}} onClick={e=>{if(e.target===ref.current)close()}}>
+  return <dialog aria-label={title} ref={ref} onCancel={e=>{e.preventDefault();close()}} onClick={e=>{if(e.target===ref.current)close()}}>
     <div><div className="dialog-heading"><h2>{title}</h2><IconButton title="Đóng" onClick={close}><X/></IconButton></div>{children}</div>
   </dialog>
 }
@@ -82,6 +82,7 @@ export function Empty({children}){
   return <div className="empty">{children||'Không có kết quả phù hợp. Hãy thử từ khóa hoặc bộ lọc khác.'}</div>
 }
 export function DownloadButton({path,children,className='btn secondary'}){
+  if(!HAS_FILES)return null
   return <button className={className} onClick={()=>original(path)}><Download/>{children}</button>
 }
 export function ItemRow({item:x,meta,set,save=false}){
