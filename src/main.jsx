@@ -1,0 +1,119 @@
+import {useState,useEffect,useRef} from 'react'
+import {createRoot} from 'react-dom/client'
+import {Map,Target,Swords,LibraryBig,NotebookPen,Flame,Bookmark,ChevronDown,BookOpen,Check,Settings2,ChartNoAxesColumn} from 'lucide-react'
+import '@fontsource/be-vietnam-pro/400.css'
+import '@fontsource/be-vietnam-pro/500.css'
+import '@fontsource/be-vietnam-pro/600.css'
+import '@fontsource/be-vietnam-pro/700.css'
+import '@fontsource/be-vietnam-pro/800.css'
+import logo from '../assets/logo.svg'
+import avatar from '../assets/avatar.svg'
+import {app,useApp,today,dateKey,byId,sets,Dialog} from './core'
+import {Home} from './home'
+import {Studio} from './studio'
+import {Practice,Games,Library,Journal,Mixed,Reader} from './collections'
+import './style.css'
+
+const tabs=[['','Lộ trình',Map],['luyen-tap','Luyện tập',Target],['van-mau','Ván mẫu',Swords],['thu-vien','Thư viện',LibraryBig],['nhat-ky','Nhật ký',NotebookPen]]
+const key='chesspath.vi.v1'
+function load(){
+  const initial={notes:{},done:{},saved:[],activity:[],theme:'violet',mixed:{},name:'',last:''}
+  try{return {...initial,...JSON.parse(localStorage.getItem(key))}}catch{return initial}
+}
+function Header({route}){
+  const {user,update,openBook}=useApp()
+  const [menu,setMenu]=useState(false)
+  const [settings,show]=useState(false)
+  const panel=useRef(null)
+  useEffect(()=>{
+    const dismiss=e=>{if(!panel.current?.contains(e.target)||e.key==='Escape')setMenu(false)}
+    document.addEventListener('pointerdown',dismiss)
+    document.addEventListener('keydown',dismiss)
+    return ()=>{document.removeEventListener('pointerdown',dismiss);document.removeEventListener('keydown',dismiss)}
+  },[])
+  let streak=0,delta=user.activity.includes(today)?0:-1
+  while(user.activity.includes(dateKey(delta-streak)))streak++
+  return <header><div className="wrap top">
+    <a href="#/" className="brand" aria-label="ChessPath"><img src={logo} alt=""/><span>Chess<em>Path</em></span></a>
+    <nav>{tabs.map(([path,name,Icon])=><a key={path} href={'#/'+path} aria-current={route===path?'page':undefined}><Icon/>{name}</a>)}</nav>
+    <div className="user-tools">
+      <a className="streak" href="#/nhat-ky" title="Chuỗi ngày hoàn thành bài"><Flame/>{streak} ngày</a>
+      <a className={'icon-btn'+(route==='da-luu'?' active':'')} href="#/da-luu" title="Bài đã lưu" aria-label="Bài đã lưu"><Bookmark/></a>
+      <div className="profile" ref={panel}>
+        <button className="avatar" aria-label="Hồ sơ học tập" aria-expanded={menu} onClick={()=>setMenu(!menu)}><img src={avatar} alt=""/><ChevronDown size={16}/></button>
+        {menu&&<div className="menu paper" onClick={()=>setMenu(false)}>
+          <strong>{user.name||'Hồ sơ học tập'}</strong>
+          <a href="#/nhat-ky"><ChartNoAxesColumn/>Tiến độ học</a>
+          <a href="#/da-luu"><Bookmark/>Bài đã lưu</a>
+          <button onClick={()=>show(true)}><Settings2/>Tùy chỉnh</button>
+          <button onClick={()=>openBook(5)}><BookOpen/>Ký hiệu cờ vua</button>
+        </div>}
+      </div>
+    </div>
+    {settings&&<Dialog title="Tùy chỉnh" close={()=>show(false)}>
+      <form className="settings" onSubmit={e=>{
+        e.preventDefault()
+        const data=new FormData(e.currentTarget)
+        update(u=>({...u,name:data.get('name').trim(),theme:data.get('theme')}))
+        show(false)
+      }}>
+        <label className="field">Tên của bạn<input name="name" defaultValue={user.name} maxLength={30}/></label>
+        <label className="field">Màu bàn cờ<select name="theme" defaultValue={user.theme}><option value="violet">Tím oải hương</option><option value="forest">Xanh lá</option><option value="wood">Gỗ sáng</option><option value="blue">Xanh dương</option></select></label>
+        <button className="btn primary"><Check/>Lưu</button>
+      </form>
+    </Dialog>}
+  </div></header>
+}
+function App(){
+  const [user,update]=useState(load)
+  const [error,setError]=useState(false)
+  const [hash,setHash]=useState(location.hash)
+  const [view,setView]=useState({})
+  const [book,openBook]=useState(null)
+  const from=useRef(null)
+  const scrolls=useRef({})
+  const [,route='',id,setNum,mode]=hash.split('/')
+  const item=byId[id]
+  const quiz=sets[+id-1]
+  const set=sets[+setNum-1]?.ids.includes(id)?+setNum:0
+  const student=route==='hoc'&&item
+  const active=student?item.type==='game'?'van-mau':item.type==='extra'?'thu-vien':set||item.type==='puzzle'?'luyen-tap':'':route==='de'?'luyen-tap':route
+  useEffect(()=>{
+    try{localStorage.setItem(key,JSON.stringify(user))}catch{setError(true)}
+  },[user])
+  useEffect(()=>{
+    history.scrollRestoration='manual'
+    function navigate(e){
+      const prev=new URL(e.oldURL).hash||'#/'
+      if(!prev.startsWith('#/hoc/')){
+        scrolls.current[prev]=scrollY
+        if(location.hash.startsWith('#/hoc/'))from.current=prev
+      }
+      setHash(location.hash);openBook(null)
+    }
+    addEventListener('hashchange',navigate)
+    return ()=>removeEventListener('hashchange',navigate)
+  },[])
+  useEffect(()=>{
+    window.scrollTo(0,scrolls.current[hash||'#/']||0)
+    document.title=(student?item.title:tabs.find(t=>t[0]===active)?.[1]||'Bài đã lưu')+' · ChessPath'
+  },[hash])
+  const back=def=>{location.hash=from.current||def}
+  const complete=(item,n)=>update(u=>({...u,
+    done:{...u.done,[item.id]:u.done[item.id]||today},
+    mixed:n?{...u.mixed,[n]:{...u.mixed[n],[item.id]:today}}:u.mixed,
+    activity:[...new Set([...u.activity,today])]
+  }))
+  return <app.Provider value={{user,update,complete,openBook,view,setView,back,origin:from.current}}>
+    <Header route={active}/>
+    {error&&<p role="alert">Trình duyệt đang chặn lưu tiến độ. Hãy xuất nhật ký trước khi đóng trang.</p>}
+    <main className="wrap" key={hash}>
+      {student?<Studio item={item} set={set} solved={mode==='giai'}/>:
+      route==='de'&&quiz?<Mixed quiz={quiz}/>:
+      route==='van-mau'?<Games/>:route==='luyen-tap'?<Practice/>:route==='thu-vien'?<Library/>:
+      route==='nhat-ky'||route==='da-luu'?<Journal saved={route==='da-luu'}/>:<Home/>}
+    </main>
+    {book&&<Reader initial={book} close={()=>openBook(null)}/>}
+  </app.Provider>
+}
+createRoot(document.getElementById('root')).render(<App/>)

@@ -1,0 +1,33 @@
+# ChessPath · Cờ vua từ A đến Z
+
+Mở **index.html** bằng Chrome, Edge hoặc Firefox để học ngay. Có thể chép riêng tệp này đến máy khác. Bàn cờ và trình đọc sách hoạt động không cần mạng. Chỉ các liên kết tới nguồn bên ngoài cần kết nối.
+
+## Cách học
+
+1. Chọn **Bắt đầu học** hoặc mở một trong 24 tuần. Mỗi tuần có hai bài minh họa và năm bài tập.
+2. Chọn quân rồi chọn ô đích hoặc kéo thả. Chọn Vua rồi chọn ô Vua sẽ đến để nhập thành. Khi Tốt đến hàng cuối, chọn quân muốn phong.
+3. Trong bài học, bấm **Tự chạy**, chọn một nước cụ thể hoặc dùng hai phím mũi tên trái và phải để xem từng lượt. Khi con trỏ đang ở bàn cờ, các phím mũi tên giúp chuyển giữa các ô. Dùng Enter hoặc Space để chọn ô.
+4. Trong bài tập, tự tìm nước đi của bên đến lượt. Bàn cờ đi nước đáp theo biến mẫu. Chọn **Gợi ý** để xem quân cần đi hoặc **Xem lời giải** để đối chiếu. **Đi tự do** cho phép thử nước hợp lệ cho cả hai bên. Ứng dụng chỉ kiểm tra luật và so sánh với dữ liệu đã cho. Gợi ý Stockfish 19 là dữ liệu tham khảo có sẵn trong bảng gốc.
+5. Trong **Ván mẫu**, phát tự động sẽ dừng ở câu hỏi. Hãy đoán nước tiếp theo trước khi xem nước đi trong ván.
+6. **Nhật ký** ở từng bài cho phép ghi ứng viên, dự kiến đáp trả, tự chấm trên thang 3 và đánh dấu các lần ôn sau 1, 7 và 30 ngày. Trang **Nhật ký** xuất bảng CSV có đủ 120 dòng bài tập. Ghi chú cho ví dụ và ván mẫu chỉ lưu trong trình duyệt.
+7. **Thư viện** có sách 120 trang, 14 nhánh khai cuộc và 11 thế bổ sung. Có thể mở sách từ thẻ **Tài liệu** trong mỗi bài hoặc tải lại bộ 104 tệp gốc ở đầu trang thư viện.
+
+Dữ liệu cá nhân lưu bằng localStorage. Hãy mở web theo cùng một cách trong cùng trình duyệt để tiếp tục học. Đổi trình duyệt, đường dẫn hoặc chuyển giữa tệp cục bộ và máy chủ có thể tạo vùng lưu khác. Xóa dữ liệu trang sẽ xóa tiến độ. Ứng dụng không có tài khoản đám mây.
+
+## Mã nguồn và dữ liệu
+
+- `src/` chứa các thành phần React, bộ kiểm tra nước đi dùng chess.js và giao diện tiếng Việt.
+- `data/course.json` chứa 205 nội dung riêng biệt và thứ tự 6 đề ôn tập. Các đề dùng lại mã bài gốc.
+- `data/CHESS.zip` chứa toàn bộ 104 tệp theo cấu trúc thư mục gốc. Các trang trong `data/pages/` được kết xuất từ PDF. Trình đọc dùng văn bản PDF để tìm kiếm và giữ liên kết nội bộ.
+- `assets/` chứa ảnh minh họa, biểu tượng và mô tả tạo ảnh. Hình quân cờ Cburnett trong `data/*.svg` được giữ nguyên từ tài liệu, theo [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/). Thư viện có mục ghi công chi tiết.
+
+### Dựng lại trang
+
+Chạy `npm ci`, `npm test`, rồi `npm run build` từ thư mục dự án với Node.js 24. Mở index.html hoặc chạy `npm start` và vào http://127.0.0.1:4173. Chỉ cần chạy lại bước trích dữ liệu nếu muốn nhập lại bộ giáo trình gốc.
+
+```powershell
+python -m pip install -r scripts/requirements.txt
+python scripts/extract.py "$HOME/Downloads/CHESS"
+npm test
+npm run build
+```
