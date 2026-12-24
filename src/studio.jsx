@@ -1,17 +1,18 @@
 import {useEffect,useMemo,useState,useRef} from 'react'
 import {Chess} from 'chess.js'
 import {ArrowLeft,ArrowRight,Check,ChevronRight,ChevronLeft,ChevronsLeft,ChevronsRight,Play,Pause,Lightbulb,RotateCcw,Copy,Eye,RefreshCcw,List,GitBranch, CircleHelp, Trophy} from 'lucide-react'
-import {useApp,pad,weeks,sets,extra,games,puzzles,IconButton,DownloadButton,Save,Select,Tabs,levels,pathFor,Dialog,ItemRow,sequence,today,formatDay,dateKey,RichText} from './core'
-import {position,Board} from './board'
-const blackLessons=new Set(['L10','L16','L20','L24','L39','L41','L43','L49'])
+import {useApp,pad,weeks,sets,extra,games,puzzles,IconButton,DownloadButton,Save,Select,Tabs,levels,pathFor,Dialog,ItemRow,sequence,reviewStart,formatDay,dateKey,RichText,WeekGuide} from './core'
+import {Board} from './board'
+import {position,resultOf,matchingLine} from './playback.mjs'
+const blackLessons=new Set(['L10','L16','L20','L24','L39','L41','L43','L49','L50','L51'])
 
 function JournalForm({item}){
-  const {user,update,openHelp}=useApp()
+  const {user,update,openHelp,today}=useApp()
   const note=user.notes[item.id]||{}
-  const save=patch=>update(u=>({...u,notes:{...u.notes,[item.id]:{...(u.notes[item.id]||{}),date:today,...patch}}}))
+  const save=patch=>update(u=>({...u,notes:{...u.notes,[item.id]:{...u.notes[item.id],start:reviewStart(u,item.id,today),date:today,...patch}}}))
   const field=(key,name)=><label className="field">{name}<textarea rows="2" value={note[key]||''} onChange={e=>save({[key]:e.target.value})}/></label>
   const puzzle=item.type==='puzzle'
-  const start=user.done[item.id]||note.date||today
+  const start=reviewStart(user,item.id,today)
   return <div className="note-form">
     {puzzle&&<>{field('candidates','Hai nước ứng viên')}{field('reply','Đáp trả dự kiến')}</>}
     {field('error',puzzle?'Đánh giá cuối và lỗi cần nhớ':'Ghi chú của bạn')}
@@ -70,19 +71,17 @@ export function Studio({item,set,solved}){
   const [used,assist]=useState(false)
   const atEnd=ply===line.length
   const copyTimer=useRef(null)
-  const game=useMemo(()=>{
-    const g=position(item.fen,line,ply)
-    if(free)for (const san of free)g.move(san)
-    return g
-  },[item.fen,line,ply,free])
+  const {game,last}=useMemo(()=>position(item.fen,line,ply,free),[item.fen,line,ply,free])
+  const result=useMemo(()=>resultOf(game),[game])
   const note=line[ply-1]?.note||''
   const finalNote=line.at(-1)?.note||item.explanation||''
   const pauseIndex=useMemo(()=>line.findIndex(m=>m.note?.includes('DỪNG LẠI'))+1,[line])
   const predicting=isGame&&pauseIndex>0&&ply===pauseIndex&&!free
   const inTest=isPuzzle&&!reveal&&!won&&!free
+  const mobileQuestion=inTest||(lesson&&!free&&tab===0)
   const hasHiddenSummary=lesson&&!reveal&&!(atEnd&&line.length>0&&Boolean(note))
   const showMoves=!inTest&&!free
-  const question=quiz&&!showMoves?quiz.prompt:item.question
+  const question=quiz&&!reveal&&!won?quiz.prompt:item.question
   const movesRef=useRef(null)
   useEffect(()=>{
     const box=movesRef.current
@@ -109,7 +108,8 @@ export function Studio({item,set,solved}){
     if(!m){message('Nước đi không hợp lệ. Hãy chọn một ô được đánh dấu.');return}
     if(free){experiment([...free,m.san]);message('');return}
     play(false)
-    if(m.lan!==line[ply]?.uci){
+    const match=matchingLine(item,branch,ply,m.lan)
+    if(match===-1){
       const after=new Chess(game.fen())
       after.move(m.san)
       if(after.isStalemate())message(m.san+' dẫn đến hòa pat. Vua không bị chiếu nhưng không còn nước hợp lệ.')
@@ -119,10 +119,12 @@ export function Studio({item,set,solved}){
       }else message(m.san+' hợp lệ nhưng khác '+(isGame?'biên bản.':'biến mẫu.')+' Hãy thử lại hoặc bật chế độ đi tự do.')
       return
     }
+    if(match!==branch)choose(match)
+    const matchedLine=item.lines[match].moves
     message('');showHint(false)
-    if(!inTest){go(ply+1);return}
+    if(!inTest){go(ply+1,false,{branchLine:matchedLine});return}
     jump(ply+1)
-    if(ply+1===line.length){win(true);complete(item,set)}
+    if(ply+1===matchedLine.length){win(true);complete(item,set)}
     else setReply(true)
   }
   useEffect(()=>{
@@ -143,7 +145,7 @@ export function Studio({item,set,solved}){
   },[item.id])
   useEffect(()=>{
     function keyboard(e){
-      if(e.altKey||e.ctrlKey||e.metaKey||document.querySelector('dialog[open]')||e.target.closest('input,textarea,select')||free||reply||inTest)return
+      if(e.altKey||e.ctrlKey||e.metaKey||document.querySelector('dialog[open]')||e.target.closest('input,textarea,select,.board')||free||reply||inTest)return
       if(e.key==='ArrowLeft'||e.key==='ArrowRight'){e.preventDefault();go(ply+(e.key==='ArrowLeft'?-1:1))}
     }
     window.addEventListener('keydown',keyboard)
@@ -163,8 +165,8 @@ export function Studio({item,set,solved}){
   const name=quiz?'Đề trộn '+pad(set):week?'Tuần '+pad(item.week):isGame?'Ván mẫu':'Mở rộng'
   const nextURL=next?pathFor(next,set):returnPath
   const toEnd=()=>{if(!done)complete(item,set);location.hash=nextURL}
-  const num=week?(lesson?'Bài học '+item.num:item.id+' · Mức '+item.level+' · '+levels[item.level]):item.id
-  const outcome=game.isCheckmate()?'Chiếu hết':game.isStalemate()?'Hòa pat':game.isDraw()?'Hòa':(game.turn()==='w'?'Trắng đi':'Đen đi')+(game.inCheck()?' · Đang bị chiếu':'')
+  const num=quiz&&!reveal&&!won?name:week?(lesson?'Bài học '+item.num+' · '+item.id:item.id+' · Mức '+item.level+' · '+levels[item.level]):item.id
+  const outcome=result||(game.turn()==='w'?'Trắng đi':'Đen đi')+(game.inCheck()?' · Đang bị chiếu':'')
   const status=!free&&!line.length&&!reveal?(game.turn()==='w'?'Trắng đi':'Đen đi'):outcome
   return <section className="studio">
     <div className="studio-top">
@@ -173,7 +175,7 @@ export function Studio({item,set,solved}){
     </div>
     <div className="workspace">
       <div className="board-block">
-        {inTest&&<div className="mobile-prompt"><RichText text={question}/></div>}
+        {mobileQuestion&&<div className="mobile-prompt"><RichText text={question}/></div>}
         {predicting&&<div className="mobile-prompt"><RichText text={note.replace('DỪNG LẠI. ','')}/></div>}
         <div className="toolbar">
           <span><i className={'side-dot '+(game.turn()==='b'?'black':'')}/>{status}</span>
@@ -183,7 +185,7 @@ export function Studio({item,set,solved}){
             <IconButton title="Làm lại" onClick={reset}><RotateCcw/></IconButton>
           </div>
         </div>
-        <Board game={game} flipped={flip} hint={hint?line[ply]?.uci.slice(0,2):''} locked={reply||(!free&&atEnd)||game.isGameOver()} onMove={checkMove}/>
+        <Board game={game} last={last} theme={user.theme} flipped={flip} hint={hint?line[ply]?.uci.slice(0,2):''} locked={reply||(!free&&atEnd)||!!result} onMove={checkMove}/>
         {free?<div className="board-nav"><button className="text-btn" disabled={!free.length} onClick={()=>{message('');experiment(free.slice(0,-1))}}><ChevronLeft/>Lùi một nước</button>
           <button className="btn pale" onClick={()=>{experiment(null);message('')}}>Về biến mẫu</button></div>:
           inTest?<div className="board-nav"><button className="btn secondary" disabled={reply} onClick={()=>{showHint(!hint);assist(true);message('')}}><Lightbulb/>{hint?'Ẩn gợi ý':'Gợi ý'}</button>
@@ -201,27 +203,27 @@ export function Studio({item,set,solved}){
       <div className="study-panel paper">
         <div className="row"><b className="accent">{num}</b><div className="push">{done&&<span className="complete"><Check/>Đã học</span>}<Save item={item}/></div></div>
         <h1>{title}</h1>
-        {lesson&&week?.subtitle&&<p className="lesson-sub"><RichText text={week.subtitle}/></p>}
+        {lesson&&week?.subtitle&&<p className="lesson-sub">{week.title}</p>}
         {isGame&&<p>{item.head.White} – {item.head.Black} · {item.head.Site}, {item.head.Date.slice(0,4)}</p>}
         <Tabs items={['Hướng dẫn','Nhật ký','Thế cờ']} value={tab} onChange={setTab}/>
         {tab===0?<div className="guide">
           {isGame?<>{!!pauseIndex&&!predicting&&<button className="text-btn" onClick={()=>{experiment(null);go(pauseIndex)}}><CircleHelp/>Đến câu hỏi dừng ván</button>}
             {atEnd&&<p>Kết quả {item.head.Result}</p>}</>:
             <>{lesson&&item.num===1&&<p><RichText text={week.intro}/></p>}
-            <div className={'prompt'+(inTest?' pc-prompt':'')}><RichText text={question}/></div></>}
+            <div className={'prompt'+(mobileQuestion?' pc-prompt':'')}><RichText text={question}/></div></>}
           {free?<><p>Đi tự do cho cả hai bên. Chế độ này kiểm tra luật đi quân và không chấm điểm.</p>
             <div className="moves">{free.join('  ')}</div></>:
           <>
-            {won&&<p className="success"><Trophy size={22}/>Đúng biến mẫu{used?' với gợi ý':''}!</p>}
+            {won&&<p className="success"><Trophy size={22}/>{branch?'Đúng phương án giữ hòa':'Đúng biến mẫu'}{used?' với gợi ý':''}!</p>}
             {inTest&&<div className="live" aria-live="polite">{reply?'Đúng! Đối thủ đang đáp…':ply?'Chính xác. Hãy đi tiếp.':'Chọn quân rồi chọn ô đích, hoặc kéo thả quân. Bàn cờ sẽ tự đi nước đáp trong biến mẫu.'}</div>}
             {hasHiddenSummary&&<button className="btn pale" onClick={()=>show(true)}><Eye/>Xem giải thích</button>}
             {showMoves&&<>
               {note&&(!isPuzzle||branch>0)&&<div className={'annotation'+(predicting?' pc-prompt':'')}><RichText text={note.replace('DỪNG LẠI. ','')}/></div>}
               {predicting&&<><p>Thử đi trên bàn cờ trước khi xem nước tiếp theo.</p><button className="btn pale" onClick={()=>go(ply+1)}><Eye/>Xem nước đi trong ván</button></>}
-              {lesson&&reveal&&!atEnd&&finalNote&&<p><RichText text={finalNote}/></p>}
+              {lesson&&reveal&&!atEnd&&finalNote&&finalNote!==note&&<p><RichText text={finalNote}/></p>}
               {!line.length&&reveal&&item.explanation&&<p><RichText text={item.explanation}/></p>}
               {lesson&&item.num===lastLessonNum&&(atEnd||reveal)&&<p><b>Tự thực hành. </b><RichText text={week.task}/></p>}
-              {isPuzzle&&<><p><RichText text={item.why}/></p><References item={item}/></>}
+              {isPuzzle&&<>{branch===0&&<p><RichText text={item.why}/></p>}<References item={item}/></>}
               {item.lines.length>1&&<Select title="Chọn biến" icon={<GitBranch size={17}/>} value={branch} onChange={v=>{
                 const nextBranch=+v
                 const nextEntry=item.lines[nextBranch]
@@ -238,8 +240,9 @@ export function Studio({item,set,solved}){
               {!isPuzzle?<button className="btn primary" onClick={toEnd}><Check/>{done?(next?'Bài tiếp theo':'Trở lại danh sách'):'Hoàn thành'+(next?' và học tiếp':'')}</button>:
                 <><button className="btn primary" onClick={()=>location.hash=nextURL}>{next?'Bài tiếp theo':'Về danh sách'}<ArrowRight/></button>
                 {reveal&&!done&&<button className="text-btn" onClick={()=>complete(item,set)}><Check/>Đánh dấu đã học</button>}</>}
-              <button disabled={reply||(!line.length&&game.isGameOver())} className="text-btn" onClick={()=>{play(false);experiment([]);message('');showHint(false)}}>Đi tự do</button>
+              <button disabled={reply||!!result} className="text-btn" onClick={()=>{play(false);experiment([]);message('');showHint(false)}}>Đi tự do</button>
             </div>
+            {lesson&&<WeekGuide week={week}/>}
           </>}
         </div>:tab===1?<JournalForm item={item}/>:<div className="resources">
           {item.promptFile&&<DownloadButton path={quiz?.file||item.promptFile}>Đề bài PGN</DownloadButton>}
@@ -249,6 +252,6 @@ export function Studio({item,set,solved}){
         </div>}
       </div>
     </div>
-    {list&&<Dialog title={name} close={()=>openList(false)}><div onClick={()=>openList(false)}>{items.map(x=><ItemRow key={x.id} item={x} set={set}/>)}</div></Dialog>}
+    {list&&<Dialog title={name} close={()=>openList(false)}><div onClick={()=>openList(false)}>{items.map((x,i)=><ItemRow key={x.id} item={x} set={set} title={quiz?'Bài '+pad(i+1):undefined}/>)}</div></Dialog>}
   </section>
 }

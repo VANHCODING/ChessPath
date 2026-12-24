@@ -1,6 +1,6 @@
 import {useMemo,useState} from 'react'
 import {ArrowLeft,ArrowRight,BookOpen,CalendarDays,ChevronRight,Download,Dices,NotebookPen,Play,Swords,Target,Check} from 'lucide-react'
-import {lessons,puzzles,puzzleSearch,weeks,games,gameSearch,extra,sets,byId,today,dateKey,formatDay,useApp,pad,norm,pathFor,levels,ItemRow,Empty,PageTitle,DownloadButton,SearchBox,Select,Tabs,Dialog,Thumb,exportCSV} from './core'
+import {lessons,puzzles,puzzleSearch,weeks,games,gameSearch,extra,sets,byId,reviewStart,dateKey,formatDay,useApp,pad,norm,pathFor,levels,ItemRow,Empty,PageTitle,DownloadButton,SearchBox,Select,Tabs,Dialog,Thumb,exportCSV} from './core'
 
 export function Practice(){
   const {user,view,setView}=useApp()
@@ -117,14 +117,14 @@ export function Library(){
   </>
 }
 export function Journal({saved=false}){
-  const {user}=useApp()
+  const {user,today}=useApp()
   const [tab,select]=useState(0)
   const all=[...new Set([...Object.keys(user.notes),...Object.keys(user.done)])].filter(id=>byId[id])
   const time=id=>user.notes[id]?.date||user.done[id]||today
   const due=id=>{
     if(byId[id].type!=='puzzle')return
     const d=[1,7,30].find(d=>!user.notes[id]?.['d'+d])
-    if(d)return dateKey(d,user.done[id]||time(id))
+    if(d)return dateKey(d,reviewStart(user,id,today))
   }
   const items=saved
     ?user.saved.filter(id=>byId[id])

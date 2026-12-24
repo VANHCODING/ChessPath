@@ -1,14 +1,15 @@
-import {memo,useMemo,useState,useRef,useEffect} from 'react'
-import {Chess} from 'chess.js'
-import {Dialog,useApp} from './core'
+import {memo,useMemo,useState,useRef,useEffect,useLayoutEffect,useCallback} from 'react'
+import {Dialog} from './core'
 const titles={p:'Tốt',k:'Vua',q:'Hậu',r:'Xe',n:'Mã',b:'Tượng'}
-export function position(fen,line,ply){
-  const game=new Chess(fen)
-  for(let i=0;i<ply;i++) game.move(line[i].san)
-  return game
+// Keep the current move handler without redrawing 64 squares on each
+// journal keystroke, tab switch or bookmark change.
+export function Board({onMove,...props}){
+  const handler=useRef(onMove)
+  useLayoutEffect(()=>{handler.current=onMove},[onMove])
+  const move=useCallback(m=>handler.current(m),[])
+  return <Squares {...props} onMove={move}/>
 }
-export const Board=memo(function Board({game,flipped=false,hint='',onMove,locked=false,mini=false}){
-  const {user}=useApp()
+const Squares=memo(function Squares({game,last,theme,flipped=false,hint='',onMove,locked=false,mini=false}){
   const [picked,pick]=useState('')
   const [promotion,setPromotion]=useState(null)
   const drag=useRef(null)
@@ -19,7 +20,6 @@ export const Board=memo(function Board({game,flipped=false,hint='',onMove,locked
   const timer=useRef(null)
   const fen=game.fen()
   const side=game.turn()
-  const last=useMemo(()=>game.history({verbose:true}).at(-1),[game])
   const inCheck=useMemo(()=>game.inCheck(),[game])
   const targets=useMemo(()=>picked?game.moves({square:picked,verbose:true}):[],[game,picked])
   const targetSet=useMemo(()=>new Set(targets.map(m=>m.to)),[targets])
@@ -34,7 +34,7 @@ export const Board=memo(function Board({game,flipped=false,hint='',onMove,locked
     if(s===from){pick('');return}
     if(game.get(s)?.color===side){pick(s);return}
     if(!from)return
-    const choices=game.moves({square:from,verbose:true}).filter(m=>m.to===s)
+    const choices=(from===picked?targets:game.moves({square:from,verbose:true})).filter(m=>m.to===s)
     if(!choices.length){
       clearTimeout(timer.current)
       setBad(s)
@@ -88,7 +88,7 @@ export const Board=memo(function Board({game,flipped=false,hint='',onMove,locked
     }
   }
   const draggedPiece=dragging?game.get(dragging):null
-  return <div className={'board '+user.theme+(mini?' mini':'')} ref={box} aria-label="Bàn cờ" onPointerMove={motion} onPointerCancel={cancelDrag} onLostPointerCapture={cancelDrag}>
+  return <div className={'board '+theme+(mini?' mini':'')} ref={box} aria-label="Bàn cờ" onPointerMove={motion} onPointerCancel={cancelDrag} onLostPointerCapture={cancelDrag}>
     {squares.map(({square:s,piece:p},i)=>{
       const target=targetSet.has(s)
       const lastMove=last?.from===s||last?.to===s
@@ -105,9 +105,10 @@ export const Board=memo(function Board({game,flipped=false,hint='',onMove,locked
           else if(e.key==='ArrowRight'&&col<7)next=i+1
           else if(e.key==='ArrowUp'&&row>0)next=i-8
           else if(e.key==='ArrowDown'&&row<7)next=i+8
-          if(next>=0){e.stopPropagation();e.preventDefault();box.current.children[next]?.focus()}
+          if(e.key.startsWith('Arrow')){e.stopPropagation();e.preventDefault()}
+          if(next>=0)box.current.children[next]?.focus()
           if(e.key==='Escape')pick('')
-        }} style={{touchAction:p?.color===side?'none':'manipulation'}}>
+        }} style={{touchAction:movable?'none':'manipulation'}}>
         {i%8===0&&<small>{s[1]}</small>}{i>=56&&<b>{s[0]}</b>}
         {p&&<img alt="" draggable={false} style={{opacity:dragging===s?0.25:1}} src={PIECES[p.color+p.type]}/>}
       </button>

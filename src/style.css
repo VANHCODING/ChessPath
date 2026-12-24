@@ -116,6 +116,12 @@ nav [aria-current]:after{content:'';position:absolute;left:0;right:0;bottom:-1px
 .week-open .text-btn{margin-top:16px}
 .week-open>p{margin-top:0;font-size:14px}
 .week-group{font-size:12px;text-transform:uppercase;letter-spacing:.4px;color:var(--muted);margin:14px 0 6px;font-weight:700}
+.block-title{color:#493383;font-size:14px;line-height:1.45;margin:12px 0 7px}
+.week-guide{padding:2px 14px;background:#f7f5ff;border-radius:11px}
+.week-guide section{padding:12px 0;border-top:1px solid #e1daf7}
+.week-guide p{font-size:14px;line-height:1.7;color:#414861;margin:4px 0}
+.week-guide details summary{padding:6px 0 0}
+.week-guide details p{padding-left:12px;border-left:3px solid #c0afea}
 .side-col{display:grid;gap:19px;min-width:0}
 .daily,.method{padding:21px 23px 23px}
 .daily h2,.method h3{font-size:19px;letter-spacing:-.45px;display:flex;align-items:center;gap:9px}
@@ -481,7 +487,7 @@ dialog>div{padding:21px 24px}
   .home-cols{display:flex;flex-direction:column;gap:0;align-items:stretch}
   .path,.side-col{display:contents}
   .daily{order:1;margin:5px auto 17px}
-  .week:nth-of-type(n+4){order:2}
+  .week{order:0}
   .method{order:3}
 }
 @media(max-width:560px){

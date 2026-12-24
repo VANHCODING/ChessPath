@@ -24,6 +24,7 @@ def read_games(path):
     with io.StringIO(files[path]) as f:
         while g := chess.pgn.read_game(f):
             assert not g.errors, path
+            assert g.board().is_valid(), (path, g.headers['Event'])
             games.append(g)
     return games
 
@@ -68,8 +69,13 @@ for name, svg in icons.items():
 
 weeks = []
 lessons = grouped('03_')
-answers = grouped('02_')
-questions = grouped('01_')
+# Week order differs from the permanent puzzle IDs used by the CSV,
+# the standalone board and saved progress.
+def ordered_puzzles(prefix):
+    return sorted(grouped(prefix), key=lambda pair: pair[1].headers['PuzzleId'])
+
+answers = ordered_puzzles('02_')
+questions = ordered_puzzles('01_')
 table = rows('Bang_tra_va_nhat_ky.csv')
 references = rows('Nguon_va_doi_chieu.csv')
 fen = dict(r.split(maxsplit=1) for r in files['FEN_120_bai.txt'].splitlines() if r.strip())
@@ -88,6 +94,19 @@ for i in range(120):
     assert r[6] == fen[code] == g.headers['FEN'] == q.headers['FEN'] == a['fen']
     assert a['uci'] == [m.uci() for m in g.mainline_moves()]
     assert 1 <= wk <= 8 and r[2] == topics[wk-1]['title']
+    assert a['w'] == f'{wk:02d}' and a['q'] == r[5] and a['level'] == r[3], code
+    assert q.comments[0] == f'{r[4]} đi. {r[5]}' == g.comments[0], code
+    assert path.split('/')[1] == qpath.split('/')[1] and f'/Tuan_{wk:02d}_' in path
+    assert all(game.headers['Event'].endswith(f'Tuần {wk:02d}') for game in (g,q)), code
+    assert ' '.join(g.end().comments) == a['why'], code
+    assert a['line'] == ref[3] and a['turn'] == r[4], code
+    board = g.board()
+    assert board.variation_san(list(g.mainline_moves())) == a['line'], code
+    for j, step in enumerate([*g.mainline_moves(), None]):
+        assert a['frames'][j] == {chess.square_name(s):p.symbol() for s,p in board.piece_map().items()}, (code,j)
+        if step:
+            assert sorted(a['legal'][j]) == sorted(m.uci() for m in board.legal_moves), (code,j)
+            board.push(step)
     puzzle = record(path, g, code, 'puzzle')
     puzzle.update(question=r[5], week=wk, level=r[3], title=r[2], why=a['why'],
                   reference=ref[1:], promptFile=qpath,
@@ -100,6 +119,7 @@ for w, topic in enumerate(topics):
     week_lessons = grouped(f'03_Vi_du/Tuan_{w+1:02d}.pgn')
     for k, (path, g) in enumerate(week_lessons):
         code = g.headers['LessonId']
+        assert g.headers['Event'].startswith(f'Tuần {w+1:02d} – Hình {k+1} | '), code
         lesson = record(path, g, code, 'lesson')
         lesson.update(week=w+1, num=k+1)
         items.append(lesson)
@@ -120,6 +140,8 @@ for s in range(1, 7):
         code = t.headers['PuzzleId']
         ids.append(code)
         assert code == k.headers['PuzzleId'] and t.headers['FEN'] == k.headers['FEN'] == fen[code]
+        assert t.headers['Event'] == questions[int(code[1:])-1][1].headers['Event']
+        assert k.headers['Event'] == answers[int(code[1:])-1][1].headers['Event']
         assert variations(k) == variations(answers[int(code[1:])-1][1])
     sets.append(dict(n=s, ids=ids, prompt=tests[0][1].comments[0].split('. ',1)[-1],
                      file=tests[0][0], answers=keys[0][0]))

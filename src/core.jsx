@@ -7,7 +7,7 @@ export const {weeks,games,extra,sets}=course
 export const study = weeks.flatMap(w=>w.items)
 export const lessons = study.filter(x=>x.type==='lesson')
 export const puzzles = study.filter(x=>x.type==='puzzle')
-export const byId=Object.fromEntries([...study,...games,...extra].map(x=>[x.id,x]))
+export const byId=Object.assign(Object.create(null),Object.fromEntries([...study,...games,...extra].map(x=>[x.id,x])))
 export const pad=n=>String(n).padStart(2,'0')
 export const norm=s=>s.toLowerCase().normalize('NFD').replace(/\p{M}/gu,'').replaceAll('đ','d')
 export const puzzleSearch=new Map(puzzles.map(p=>[p.id,norm([p.id,p.title,p.question].join(' '))]))
@@ -23,8 +23,9 @@ export const dateKey=(delta=0,from)=>{
   return [d.getFullYear(),pad(d.getMonth()+1),pad(d.getDate())].join('-')
 }
 export const formatDay=s=>s?.split('-').reverse().join('/')
-export const today=dateKey()
-export const daily=byId[['B007','B005','B018','B004','B021','B092','B095','B025'][Math.floor(Date.parse(today)/86400000)%8]]
+const challenges=['B007','B005','B018','B004','B021','B092','B095','B025']
+export const dailyFor=day=>byId[challenges[Math.floor(Date.parse(day)/86400000)%challenges.length]]
+export const reviewStart=(user,id,today)=>user.done[id]||user.notes[id]?.start||user.notes[id]?.date||today
 export const sequence=s=>s?sets[s-1]?.ids.map(id=>byId[id]):study
 export const pathFor=(x,set)=>'#/hoc/'+x.id+(set?'/'+set:'')
 let cachedZip=null
@@ -97,14 +98,14 @@ export function DownloadButton({path,children,className='btn secondary'}){
   if(!HAS_FILES)return null
   return <button className={className} onClick={()=>original(path)}><Download/>{children}</button>
 }
-export function ItemRow({item:x,meta,set,save=false}){
+export function ItemRow({item:x,meta,set,save=false,title=label(x)}){
   const {user}=useApp()
   const Icon={lesson:BookOpen,puzzle:Target,game:Swords,extra:Layers}[x.type]
   const done=Boolean(set?user.mixed[set]?.[x.id]:user.done[x.id])
   return <div className="item-row">
-    <a href={pathFor(x,set)} aria-label={x.id+' · '+label(x)}>
+    <a href={pathFor(x,set)} aria-label={x.id+' · '+title}>
       <span className={'round '+(done?'done':'')}>{done?<Check/>:<Icon/>}</span>
-      <div><small>{meta||[kind[x.type],x.id].join(' ')}</small><strong>{label(x)}</strong></div>
+      <div><small>{meta||[kind[x.type],x.id].join(' ')}</small><strong>{title}</strong></div>
       {!save&&<ChevronRight className="push" size={18}/>}
     </a>
     {save&&<Save item={x}/>}
@@ -116,7 +117,7 @@ export function PageTitle({title,desc,children}){
 export function Tabs({items,value,onChange}){
   return <div className="tabs" role="tablist">{items.map((name,i)=><button key={name} type="button" role="tab" aria-selected={value===i} className={value===i?'active':''} onClick={()=>onChange(i)}>{name}</button>)}</div>
 }
-const xrefRe=/(\b[Bb]ài\s+)(\d{3})(?:(\s*(?:và|[–-])\s*)(\d{3}))?\b|\b(V(?:0[1-9]|1[0-2]))\b|(Hai Xe cầu thang)/g
+const xrefRe=/(\b[Bb]ài\s+)(\d{3})(?:(\s*(?:và|[–-])\s*)(\d{3}))?\b|\b([VLM]\d{2}|B\d{3})\b|(Hai Xe cầu thang)/g
 export function RichText({text}){
   if(!text)return null
   const out=[]
@@ -142,4 +143,20 @@ export function RichText({text}){
   }
   if(last<text.length)out.push(text.slice(last))
   return out
+}
+export function WeekGuide({week}){
+  const {view,setView}=useApp()
+  const guide=week.guide
+  if(!guide)return null
+  return <details className="week-guide" open={!!view.guides?.[week.n]} onToggle={e=>{
+    const visible=e.currentTarget.open
+    if(visible!==!!view.guides?.[week.n])setView(v=>({...v,guides:{...v.guides,[week.n]:visible}}))
+  }}>
+    <summary>{guide.title}</summary>
+    {guide.steps.map(step=><section key={step.title}>
+      <strong>{step.title}</strong>
+      <p><RichText text={step.text}/></p>
+      {step.answer&&<details><summary>Đối chiếu sau khi thử</summary><p><RichText text={step.answer}/></p></details>}
+    </section>)}
+  </details>
 }

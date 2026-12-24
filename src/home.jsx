@@ -1,15 +1,16 @@
-import {useMemo,useState,useEffect} from 'react'
+import {Fragment,useMemo,useState,useEffect} from 'react'
 import {CalendarDays, BookOpen, Puzzle, Zap, Play, ChevronDown,Check, Target, Maximize2, ArrowRight,Lightbulb, ListFilter, RotateCcw, Trophy, BookOpenText} from 'lucide-react'
-import {daily,study,lessons,puzzles,byId,useApp,pad,weeks,Thumb,Select,ItemRow,pathFor,RichText} from './core'
-import {Board,position} from './board'
+import {dailyFor,study,lessons,puzzles,byId,useApp,pad,weeks,Thumb,Select,ItemRow,pathFor,RichText,WeekGuide} from './core'
+import {Board} from './board'
+import {position} from './playback.mjs'
 
-function Daily(){
+function Daily({daily}){
   const {complete,user}=useApp()
   const line=daily.lines[0].moves
   const [ply,setPly]=useState(0)
   const [msg,message]=useState('')
   const [hint,showHint]=useState(false)
-  const game=useMemo(()=>position(daily.fen,line,ply),[ply])
+  const {game,last}=useMemo(()=>position(daily.fen,line,ply),[daily,line,ply])
   const won=ply===line.length
   const waiting=ply%2===1&&!won
   useEffect(()=>{
@@ -31,7 +32,7 @@ function Daily(){
       <a href={pathFor(daily)} title="Mở bàn cờ lớn" aria-label="Mở bàn cờ lớn" className="icon-btn push"><Maximize2 size={18}/></a>
     </div>
     <div className="turn-line"><i className={'side-dot'+(waiting?' black':'')}/>{won?'Đã chiếu hết':waiting?'Đen đáp':'Trắng đi'}<i className="bullet"/>Chiếu hết trong {Math.ceil(line.length/2)} nước</div>
-    <Board mini game={game} hint={hint?line[ply]?.uci.slice(0,2):''} onMove={move} locked={waiting||won}/>
+    <Board mini game={game} last={last} theme={user.theme} hint={hint?line[ply]?.uci.slice(0,2):''} onMove={move} locked={waiting||won}/>
     <div className="daily-feedback" role="status">{won?<><Trophy size={18}/> Chính xác! Bạn đã hoàn thành.</>:msg||(!ply&&user.done[daily.id]?'Bạn đã giải bài này. Có thể thử lại.':hint?'Hãy di chuyển quân được đánh dấu.':ply?'Đúng rồi, tiếp tục tìm nước chiếu hết.':'')}</div>
     <div className="actions">
       {won?<button className="btn secondary" onClick={()=>{setPly(0);showHint(false);message('')}}><RotateCcw/>Làm lại</button>:<button className="btn secondary" disabled={waiting} onClick={()=>{showHint(!hint);message('')}}><Lightbulb/>{hint?'Ẩn gợi ý':'Gợi ý'}</button>}
@@ -39,8 +40,18 @@ function Daily(){
     </div>
   </section>
 }
+function WeekItems({week,items}){
+  const lesson=items[0].type==='lesson'
+  return <>
+    <h4 className="week-group">{lesson?'Bài học':'Bài tập'} ({items.length})</h4>
+    {items.map(x=><Fragment key={x.id}>
+      {week.blocks?.[x.id]&&<h5 className="block-title">{week.blocks[x.id]}</h5>}
+      <ItemRow item={x} meta={lesson?'Bài học '+x.num+' · '+x.id:x.id+' · Mức '+x.level}/>
+    </Fragment>)}
+  </>
+}
 export function Home(){
-  const {user,view,setView,openHelp}=useApp()
+  const {user,view,setView,openHelp,today}=useApp()
   const {filter='',expanded=0}=view.home||{}
   const change=part=>setView(v=>({...v,home:{...v.home,...part}}))
   const sections=useMemo(()=>[...new Set(weeks.map(w=>w.section))],[])
@@ -92,17 +103,16 @@ export function Home(){
             </button>
             {open&&<div className="week-open">
               <p><RichText text={w.intro}/></p>
-              <h4 className="week-group">Bài học ({weekLessons.length})</h4>
-              {weekLessons.map(x=><ItemRow item={x} key={x.id} meta={'Bài học '+x.num}/>)}
-              <h4 className="week-group">Bài tập ({weekPuzzles.length})</h4>
-              {weekPuzzles.map(x=><ItemRow item={x} key={x.id} meta={x.id+' · Mức '+x.level}/>)}
+              <WeekGuide week={w}/>
+              <WeekItems week={w} items={weekLessons}/>
+              <WeekItems week={w} items={weekPuzzles}/>
               <a className="text-btn" href={pathFor(w.items.find(x=>!user.done[x.id])||w.items[0])}>Vào học tuần {pad(w.n)} <ArrowRight/></a>
             </div>}
           </article>
         })}
       </section>
       <aside className="side-col">
-        <Daily/>
+        <Daily key={today} daily={dailyFor(today)}/>
         <section className="paper method"><h3><Target/>Cách luyện tập</h3><p>Tìm hai nước ứng viên, thử lời đáp mạnh nhất của đối thủ rồi so sánh thế cờ cuối.</p><button onClick={()=>openHelp('method')} className="text-btn">Xem phương pháp <ArrowRight/></button></section>
       </aside>
     </div>

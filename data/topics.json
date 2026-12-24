@@ -5,7 +5,7 @@
     "title": "Nền tảng, Chiếu hết & An toàn quân",
     "subtitle": "Chiếu hết Hậu, Xe · Tránh pat · Bẫy hàng cuối",
     "intro": "Làm chủ kỹ thuật dồn Vua ra biên bằng Hậu và Xe, kiểm tra an toàn quân trước khi thả tay, phân biệt chiếu hết với hòa pat và phát hiện sớm đe dọa hàng cuối.",
-    "task": "Đổi màu quân luyện lại chiếu hết bằng Hậu và Xe từ ba vị trí khác nhau, luyện thêm thế Hai Xe cầu thang trong Thư viện, rồi làm trọn 10 bài tập tuần này bằng cách kiểm tra nước chiếu và quân không được bảo vệ trước mỗi lượt."
+    "task": "Luyện lại B001 và B002 từ cả hai góc nhìn bằng nút Xoay bàn. Thử thêm thế Hai Xe cầu thang rồi làm trọn 10 bài tập. Trước mỗi nước, kiểm tra xem Vua có bị chiếu và quân nào đang thiếu bảo vệ."
   },
   {
     "n": 2,
@@ -13,7 +13,7 @@
     "title": "Chiến thuật cơ bản & Phối hợp",
     "subtitle": "Đòn đôi · Ghim · Xiên · Chiếu mở · Đánh lệch",
     "intro": "Nhận diện các mô-típ chiến thuật phổ biến nhất: đòn đôi tạo hai vấn đề trong một nhịp, ghim và xiên khai thác quân trên cùng đường thẳng, chiếu mở/chiếu đôi và đánh lệch quân phòng thủ.",
-    "task": "Với mỗi bài tập trong tuần, gọi đúng tên đòn (đòn đôi, ghim, xiên, chiếu mở hay đánh lệch) và ghi rõ quân phòng thủ nào của đối phương đang bị quá tải trước khi di chuyển quân."
+    "task": "Với mỗi bài, gọi tên đòn và chỉ ra hai mục tiêu hoặc quân phòng thủ cần loại bỏ. Để phân biệt ghim và xiên, so sánh Mã c6 trong L06 với Vua e5 trong M07."
   },
   {
     "n": 3,
@@ -27,16 +27,26 @@
     "n": 4,
     "section": "Khai cuộc",
     "title": "Khai cuộc thực chiến (1.e4 & 1.d4)",
-    "subtitle": "Nguyên tắc · Ván Ý · Tây Ban Nha · Sicilian · French · London · QGD · Slav",
-    "intro": "Nắm vững ba nguyên tắc vàng khai cuộc (trung tâm, phát triển quân nhẹ, an toàn Vua), chống bẫy ra Hậu sớm và hiểu kế hoạch cốt lõi của các khai cuộc phổ biến nhất cho cả Trắng lẫn Đen.",
-    "task": "Chọn một khai cuộc chính cầm Trắng (Ván Ý hoặc London) và một cách đáp cầm Đen cho 1.e4 và 1.d4. Chơi mỗi cấu trúc ít nhất hai ván, dừng sau nước 10 để kiểm tra an toàn Vua và quân còn ở nhà. Xem thêm 14 nhánh khai cuộc trong Thư viện."
+    "subtitle": "Ván Ý · Tây Ban Nha · Sicilian · French · Caro-Kann · London · Gambit Hậu · Slav",
+    "intro": "Chọn một cách chơi khi cầm Trắng và hai cách đáp khi cầm Đen. Với mỗi nước đi, hãy giải thích nó giúp kiểm soát trung tâm, phát triển quân hay bảo vệ Vua như thế nào.",
+    "blocks": {"L49":"An toàn Vua và các thế sau 1.e4 e5","L50":"Khi Đen đáp 1.e4 bằng nước khác","L15":"Hai cách chơi sau 1.d4 d5","B031":"Khai cuộc 1.e4","B036":"Khai cuộc 1.d4","B041":"Phòng bẫy và tìm nước xen"},
+    "guide": {
+      "title": "Chọn khai cuộc cho Trắng và Đen",
+      "steps": [
+        {"title":"Cầm Trắng · Chọn một đường chính","text":"Muốn chơi Ván Ý? Sau 1.e4 e5 2.Nf3 Nc6 3.Bc4, gặp 3...Bc5 thì chuẩn bị d4 bằng c3 (L13). Gặp 3...Nf6 thì giữ e4 bằng d3 (L18). Nếu thích London, thử 1.d4 d5 2.Bf4 rồi e3 và Nf3 (M19). Khi Đen đánh ...c5, nhớ kiểm tra cả d4 và b2."},
+        {"title":"Cầm Đen · Gặp 1.e4","text":"Bắt đầu với 1...e5. Đáp 2.Nf3 bằng 2...Nc6 để giữ e5. Nếu Trắng lên Hậu ở h5, xem L49 trước khi đuổi Hậu. Muốn đổi cấu trúc, chọn một trong ba phương án ở L50 và L17 rồi xác định Tốt nào sẽ đánh vào trung tâm."},
+        {"title":"Cầm Đen · Gặp 1.d4","text":"Sau 1...d5 2.c4, chọn 2...e6 để giữ d5 trong Gambit Hậu từ chối (M20) hoặc 2...c6 để mở đường cho Tượng c8 trong Slav (L51). Gặp 2.Bf4, thử 2...c5 gây sức ép lên d4 và so với M25."},
+        {"title":"Khi đối thủ đi khác mẫu","text":"Dừng lại và tìm đe dọa mới. Nếu không phải đỡ ngay, so một nước phát triển quân với một nước tranh trung tâm. Kiểm tra nước chiếu và bắt quân của đối thủ sau mỗi lựa chọn. Ví dụ, sau 1.e4 c5 hãy xem B032 trước khi định đưa Tượng lên c4 theo Ván Ý."}
+      ]
+    },
+    "task": "Chơi hai ván với mỗi lựa chọn của bạn. Sau nước 10, ghi lại Vua đã an toàn chưa, quân nhẹ nào còn ở nhà và lần đầu đối thủ đi khác mẫu. Dùng 14 nhánh trong Thư viện để đối chiếu khi cần."
   },
   {
     "n": 5,
     "section": "Trung cuộc",
     "title": "Chiến lược trung cuộc & Cấu trúc Tốt",
-    "subtitle": "7 yếu tố · Quân yếu nhất · IQP · Carlsbad",
-    "intro": "Đọc thế cờ qua bảy yếu tố trước khi lập kế hoạch, ưu tiên cải thiện quân kém hoạt động nhất và dùng cấu trúc Tốt (Tốt d4 cô lập, Carlsbad, đòn phá Tốt cánh Hậu) để định hướng trung cuộc.",
+    "subtitle": "Cải thiện quân · Tốt cô lập · Carlsbad · Phá Tốt cánh Hậu",
+    "intro": "Tìm quân kém hoạt động nhất và chọn một đường đưa quân đó vào cuộc. So sánh kế hoạch ở thế Tốt d4 cô lập với cách tạo điểm yếu bên cánh Hậu trong cấu trúc Carlsbad ở B072.",
     "task": "Trong 3 ván thực chiến tiếp theo, trước khi đi nước trung cuộc quan trọng, hãy xác định một điểm yếu của đối phương, một quân kém hoạt động nhất của mình và một đòn phá Tốt mục tiêu."
   },
   {
@@ -51,9 +61,18 @@
     "n": 7,
     "section": "Tàn cuộc",
     "title": "Tàn cuộc thiết yếu (Tốt, Xe, Quân nhẹ & Hậu)",
-    "subtitle": "Đối vị · Tốt thông xa · Lucena/Philidor · Tarrasch · Tượng vs Mã · Hậu vs Tốt",
-    "intro": "Làm chủ toàn bộ tàn cuộc cốt lõi gặp thường xuyên nhất: đối vị, hình vuông, tam giác, Tốt thông xa, Lucena, Philidor, nguyên tắc Tarrasch đặt Xe sau Tốt thông, Tượng vs Mã trên hai cánh và Hậu chống Tốt hàng 7.",
-    "task": "Luyện thắng Lucena, hòa Philidor và Tốt thông xa từ cả hai phía cho tới khi không cần xem lời giải. Muốn thử thách nâng cao hơn, mở thêm thế Kết thúc bằng Tượng và Mã, Hai Tượng và Vančura trong Thư viện."
+    "subtitle": "Đối vị · Hình vuông · Lucena và Philidor · Tarrasch · Quân nhẹ · Hậu chống Tốt",
+    "intro": "Ưu tiên hai kỹ năng trước khi học các thế đặc biệt. Với tàn cuộc Tốt, hãy đếm nhịp và xác định bên được đối vị. Với tàn cuộc Xe, hãy phân biệt lúc cần chắn chiếu để thắng và lúc cần chiếu từ xa để hòa.",
+    "blocks": {"L19":"Vua và Tốt · Đối vị và đếm nhịp","L21":"Đổi lượt và đánh lạc hướng","L23":"Tàn cuộc Xe · Thắng và giữ hòa","L25":"Quân nhẹ, Hậu và bẫy pat","B046":"Đối vị và nước chờ","B051":"Cuộc đua phong cấp","B056":"Tàn cuộc Xe","B061":"Quân nhẹ và Hậu"},
+    "guide": {
+      "title": "Tự kiểm tra tàn cuộc Tốt và Xe",
+      "steps": [
+        {"title":"Cùng một thế, đổi bên đi","text":"So sánh L19 và M11. Vua trắng ở e5, Tốt ở e4, Vua đen ở e7. Dự đoán kết quả khi Đen đi trước rồi khi Trắng đi trước. Thử lại với B046 và B047 trước khi mở đáp án.","answer":"Ở L19, Đen phải nhường đường. Sau ...Kf7, Trắng vào d6. Sau ...Kd7, Trắng vào f6. Ở M11, Trắng phải đi trước. Đen giữ đối vị bằng cách sang cùng cột với Vua trắng và giữ hòa. Trong B046, Trắng có thể giành lại đối vị bằng Ke5."},
+        {"title":"Xe bên mạnh · Dựng cầu ở đâu?","text":"Xem L23 đến lúc Vua trắng rời d8. Sau đó giải B056 mà không dùng gợi ý. Nếu Đen đổi Xe, Vua đen có bắt kịp Tốt không?","answer":"Trong B056, 7.Rd4 chặn chiếu và giữ Vua trắng ở d5. Sau 7...Rxd4+ 8.Kxd4, Vua g7 không kịp ngăn d8=Q. Đưa Xe lên hàng 4 từ sớm tạo ra nước chắn này."},
+        {"title":"Xe bên yếu · Khi nào rời hàng 6?","text":"Xem L24 rồi cầm Đen giải B057. Tại sao phải đổi cách phòng thủ khi Tốt trắng lên e6? Sau 5.Ke5, hãy so sánh 5...Ra1 và 5...Ra5+.","answer":"Trước e6, Xe cắt đường Vua trắng ở hàng 6. Khi Tốt tiến, Xe có thể lùi sâu để chiếu từ sau. Sau 5.Ke5, 5...Ra1 giữ hòa. Nếu 5...Ra5+ thì 6.Kf6 thắng. Đừng nhầm với lượt đầu ở B057, khi cả 3...Ra1 và 3...Ra4 đều giữ hòa."}
+      ]
+    },
+    "task": "Ghi dự đoán thắng hoặc hòa cho B046, B047, B056 và B057, rồi tự giải và giải thích từng kết quả. Sau đó thử Tốt thông xa ở L52. Khi đã vững, xem thêm Vančura (M03), Hai Tượng (M02) và Tượng với Mã (L26)."
   },
   {
     "n": 8,
@@ -61,6 +80,7 @@
     "title": "Ván mẫu, Tự phân tích & Kiểm tra tổng hợp",
     "subtitle": "V01–V12 · Tự phân tích không máy · Chuyển giao",
     "intro": "Tổng hợp toàn bộ tư duy cờ vua qua các ván kinh điển và hiện đại (V01–V12): dự đoán nước tại điểm dừng, đánh giá quyết định hy sinh, học từ nước yên tĩnh, tự phân tích sai lầm trước khi bật máy và làm bài kiểm tra chuyển giao.",
-    "task": "Đọc trọn bộ V01–V12 bằng cách tự dự đoán ở từng điểm dừng, hoàn thành bài 116–120 không di chuyển quân thử, rồi tự chấm trong Nhật ký và lập lịch ôn 1–7–30 ngày cho hai lỗi lặp nhiều nhất."
+    "blocks": {"L37":"Tìm đòn phối hợp trong ván mẫu","L41":"Chuyển kế hoạch và tạo Tốt thông","L45":"Đối chiếu quyết định và tự phân tích","B091":"Mở đường và chiếu hết","B096":"Hy sinh và phản công","B101":"Chuyển sang tàn cuộc","B111":"Kiểm tra chiến thuật","B116":"Tự kiểm tra cuối khóa"},
+    "task": "Ưu tiên V01, V04 và V11. Tại mỗi điểm dừng, viết nước dự đoán và lời đáp trước khi xem ván. Tự phân tích một sai lầm rồi mới đối chiếu với máy. Chia 25 bài tập thành 5 lượt, làm B116–B120 không đi thử. Chấm điểm và hẹn ôn hai lỗi hay lặp lại sau 1, 7 và 30 ngày. Dùng các ván còn lại để ôn theo chủ đề."
   }
 ]

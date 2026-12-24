@@ -1,6 +1,7 @@
 import {build} from 'esbuild'
 import { readFileSync as read,writeFileSync,mkdirSync } from 'node:fs'
 import sharp from 'sharp'
+import {deflateSync} from 'fflate'
 const site=process.argv.includes('--site')
 const output=site?'output/site/index.html':'index.html'
 const b64 = path=>read(path).toString('base64')
@@ -57,13 +58,18 @@ const slimCourse={
       const raw=JSON.parse(read(args.path,'utf8'))
       const hasFiles=!site
       const slim={
-        weeks:raw.weeks.map(w=>({n:w.n,section:w.section,title:w.title,subtitle:w.subtitle,intro:w.intro,task:w.task,items:w.items.map(x=>slimItem(x,hasFiles))})),
+        weeks:raw.weeks.map(w=>({...w,items:w.items.map(x=>slimItem(x,hasFiles))})),
         games:raw.games.map(x=>slimItem(x,hasFiles)),
         extra:raw.extra.map(x=>slimItem(x,hasFiles)),
         sets:raw.sets.map(s=>hasFiles?s:{n:s.n,ids:s.ids,prompt:s.prompt}),
         csv:raw.csv
       }
-      return {contents:`export default JSON.parse(${JSON.stringify(JSON.stringify(slim))})`,loader:'js'}
+      const packed=Buffer.from(deflateSync(Buffer.from(JSON.stringify(slim)),{level:9})).toString('base64')
+      return {contents:`import {inflateSync} from 'fflate'
+        const data=atob('${packed}')
+        const bytes=new Uint8Array(data.length)
+        for(let i=0;i<data.length;i++) bytes[i]=data.charCodeAt(i)
+        export default JSON.parse(new TextDecoder().decode(inflateSync(bytes)))`,loader:'js',resolveDir:process.cwd()}
     })
   }
 }
@@ -73,13 +79,14 @@ const result = await build({entryPoints:['src/main.jsx'],bundle:true,minify:true
   loader:{'.woff2':'dataurl','.woff':'dataurl','.svg':'dataurl'},target:['chrome99','safari15','firefox100'],jsx:'automatic',
   define:{HAS_FILES:JSON.stringify(!site),'process.env.NODE_ENV':'"production"', PIECES:JSON.stringify(pieces),LICENSES:JSON.stringify(licenses)}})
 const code=ext=>result.outputFiles.find(f=>f.path.endsWith('.'+ext)).text
+const [banner,tiles]=await Promise.all([img('banner',1440),img('weeks',720)])
 if(site) mkdirSync('output/site',{recursive:true})
 const html=`<!doctype html>
 <html lang="vi"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>ChessPath · Cờ vua từ A đến Z</title>
 <link rel="icon" href="data:image/svg+xml;base64,${b64('assets/logo.svg')}">
-<style>:root{--hero:url(${await img('banner',1440)});--tiles:url(${await img('weeks',720)})}${code('css')}</style></head>
+<style>:root{--hero:url(${banner});--tiles:url(${tiles})}${code('css')}</style></head>
 <body><div id="root"></div><noscript>Bạn cần bật JavaScript để mở bàn cờ.</noscript>
 ${site?'':'<script>window.sourceZip="'+b64('data/CHESS.zip')+'";</script>'}
 <script>${code('js').replaceAll(/<\/script/ig,'<\\/script')}</script>
