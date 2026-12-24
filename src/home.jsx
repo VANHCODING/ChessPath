@@ -1,6 +1,6 @@
 import {useMemo,useState,useEffect} from 'react'
 import {CalendarDays, BookOpen, Puzzle, Zap, Play, ChevronDown,Check, Target, Maximize2, ArrowRight,Lightbulb, ListFilter, RotateCcw, Trophy, BookOpenText} from 'lucide-react'
-import {daily,study,byId,useApp,pad,weeks,Thumb,Select,ItemRow,pathFor} from './core'
+import {daily,study,byId,useApp,pad,weeks,Thumb,Select,ItemRow,pathFor,RichText} from './core'
 import {Board,position} from './board'
 
 function Daily(){
@@ -30,11 +30,11 @@ function Daily(){
     <div className="row"><h2><Zap className="bolt" size={23}/>Thử thách hôm nay</h2>
       <a href={pathFor(daily)} title="Mở bàn cờ lớn" aria-label="Mở bàn cờ lớn" className="icon-btn push"><Maximize2 size={18}/></a>
     </div>
-    <div className="turn-line"><i className="side-dot"/>{won?'Đã chiếu hết':waiting?'Đen đáp':'Trắng đi'}<i className="bullet"/>Chiếu hết trong {Math.ceil(line.length/2)} nước</div>
+    <div className="turn-line"><i className={'side-dot'+(waiting?' black':'')}/>{won?'Đã chiếu hết':waiting?'Đen đáp':'Trắng đi'}<i className="bullet"/>Chiếu hết trong {Math.ceil(line.length/2)} nước</div>
     <Board mini game={game} hint={hint?line[ply]?.uci.slice(0,2):''} onMove={move} locked={waiting||won}/>
     <div className="daily-feedback" role="status">{won?<><Trophy size={18}/> Chính xác! Bạn đã hoàn thành.</>:msg||(!ply&&user.done[daily.id]?'Bạn đã giải bài này. Có thể thử lại.':hint?'Hãy di chuyển quân được đánh dấu.':ply?'Đúng rồi, tiếp tục tìm nước chiếu hết.':'')}</div>
     <div className="actions">
-      {won?<button className="btn secondary" onClick={()=>setPly(0)}><RotateCcw/>Làm lại</button>:<button className="btn secondary" disabled={waiting} onClick={()=>{showHint(!hint);message('')}}><Lightbulb/>{hint?'Ẩn gợi ý':'Gợi ý'}</button>}
+      {won?<button className="btn secondary" onClick={()=>{setPly(0);showHint(false);message('')}}><RotateCcw/>Làm lại</button>:<button className="btn secondary" disabled={waiting} onClick={()=>{showHint(!hint);message('')}}><Lightbulb/>{hint?'Ẩn gợi ý':'Gợi ý'}</button>}
       <a className="btn pale" href={pathFor(daily)+(won?'/0/giai':'')}>{won?'Xem lời giải':'Giải trên bàn lớn'} <ArrowRight/></a>
     </div>
   </section>
@@ -43,12 +43,12 @@ export function Home(){
   const {user,view,setView,openHelp}=useApp()
   const {filter='',expanded=0}=view.home||{}
   const change=part=>setView(v=>({...v,home:{...v.home,...part}}))
-  const sections=[...new Set(weeks.map(w=>w.section))]
-  const total=study.filter(x=>user.done[x.id]).length
+  const sections=useMemo(()=>[...new Set(weeks.map(w=>w.section))],[])
+  const total=useMemo(()=>study.filter(x=>user.done[x.id]).length,[user.done])
   const pct=Math.round(total/study.length*100)
   const resume=byId[user.last]
   const next=resume&&!user.done[resume.id]?resume:study.find(x=>!user.done[x.id])||study[0]
-  const visible=weeks.filter(w=>!filter||filter===w.section)
+  const visible=useMemo(()=>weeks.filter(w=>!filter||filter===w.section),[filter])
   return <div className="home">
     <section className="hero">
       <div className="hero-copy">
@@ -79,6 +79,7 @@ export function Home(){
               <div className="week-info">
                 <div className="week-label"><span>Tuần {pad(w.n)}</span><i className="bullet"/>{w.section}{done>0&&done<7&&<span className="compact-count">{done}/7</span>}</div>
                 <h3>{w.title}</h3>
+                {w.subtitle&&<div className="week-sub">{w.subtitle}</div>}
                 <div className="week-meta"><span><BookOpen/>2 bài học</span><span><Puzzle/>5 bài tập</span></div>
               </div>
               <span className="week-tail">
@@ -87,7 +88,7 @@ export function Home(){
               </span>
             </button>
             {open&&<div className="week-open">
-              <p>{w.intro}</p>
+              <p><RichText text={w.intro}/></p>
               {w.items.map(x=><ItemRow item={x} key={x.id} meta={x.type==='lesson'?'Bài học '+x.num:x.id+' · Mức '+x.level}/>)}
               <a className="text-btn" href={pathFor(w.items.find(x=>!user.done[x.id])||w.items[0])}>Vào học tuần {pad(w.n)} <ArrowRight/></a>
             </div>}

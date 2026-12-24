@@ -1,4 +1,4 @@
-import {useState,useEffect,useRef} from 'react'
+import {useState,useEffect,useRef,useMemo} from 'react'
 import {createRoot} from 'react-dom/client'
 import {Map,Target,Swords,LibraryBig,NotebookPen,Flame,Bookmark,ChevronDown,BookOpen,Check,Settings2,ChartNoAxesColumn} from 'lucide-react'
 import '@fontsource/be-vietnam-pro/400.css'
@@ -8,7 +8,7 @@ import '@fontsource/be-vietnam-pro/700.css'
 import '@fontsource/be-vietnam-pro/800.css'
 import logo from '../assets/logo.svg'
 import avatar from '../assets/avatar.svg'
-import {app,useApp,today,dateKey,byId,sets,Dialog} from './core'
+import {app,useApp,today,dateKey,byId,sets,pad,Dialog} from './core'
 import {Home} from './home'
 import {Studio} from './studio'
 import {Practice,Games,Library,Journal,Mixed,Help} from './collections'
@@ -16,9 +16,24 @@ import './style.css'
 
 const tabs=[['','Lộ trình',Map],['luyen-tap','Luyện tập',Target],['van-mau','Ván mẫu',Swords],['thu-vien','Thư viện',LibraryBig],['nhat-ky','Nhật ký',NotebookPen]]
 const key='chesspath.vi.v1'
+const themes=['violet','forest','wood','blue']
+const isObj=v=>v&&typeof v==='object'&&!Array.isArray(v)
 function load(){
   const initial={notes:{},done:{},saved:[],activity:[],theme:'violet',mixed:{},name:'',last:''}
-  try{return {...initial,...JSON.parse(localStorage.getItem(key))}}catch{return initial}
+  try{
+    const raw=JSON.parse(localStorage.getItem(key))
+    if(!isObj(raw))return initial
+    return {
+      notes:isObj(raw.notes)?raw.notes:{},
+      done:isObj(raw.done)?raw.done:{},
+      saved:Array.isArray(raw.saved)?raw.saved.filter(x=>typeof x==='string'):[],
+      activity:Array.isArray(raw.activity)?raw.activity.filter(x=>typeof x==='string'):[],
+      theme:themes.includes(raw.theme)?raw.theme:'violet',
+      mixed:isObj(raw.mixed)?raw.mixed:{},
+      name:typeof raw.name==='string'?raw.name.slice(0,30):'',
+      last:typeof raw.last==='string'?raw.last:''
+    }
+  }catch{return initial}
 }
 function Header({route}){
   const {user,update,openHelp}=useApp()
@@ -26,13 +41,19 @@ function Header({route}){
   const [settings,show]=useState(false)
   const panel=useRef(null)
   useEffect(()=>{
-    const dismiss=e=>{if(!panel.current?.contains(e.target)||e.key==='Escape')setMenu(false)}
-    document.addEventListener('pointerdown',dismiss)
-    document.addEventListener('keydown',dismiss)
-    return ()=>{document.removeEventListener('pointerdown',dismiss);document.removeEventListener('keydown',dismiss)}
-  },[])
-  let streak=0,delta=user.activity.includes(today)?0:-1
-  while(user.activity.includes(dateKey(delta-streak)))streak++
+    if(!menu)return
+    const onPointer=e=>{if(!panel.current?.contains(e.target))setMenu(false)}
+    const onKey=e=>{if(e.key==='Escape')setMenu(false)}
+    document.addEventListener('pointerdown',onPointer)
+    document.addEventListener('keydown',onKey)
+    return ()=>{document.removeEventListener('pointerdown',onPointer);document.removeEventListener('keydown',onKey)}
+  },[menu])
+  const streak=useMemo(()=>{
+    const days=new Set(user.activity)
+    let count=0,delta=days.has(today)?0:-1
+    while(days.has(dateKey(delta-count)))count++
+    return count
+  },[user.activity])
   return <header><div className="wrap top">
     <a href="#/" className="brand" aria-label="ChessPath"><img src={logo} alt=""/><span>Chess<em>Path</em></span></a>
     <nav>{tabs.map(([path,name,Icon])=><a key={path} href={'#/'+path} aria-current={route===path?'page':undefined}><Icon/>{name}</a>)}</nav>
@@ -72,6 +93,7 @@ function App(){
   const [help,openHelp]=useState(null)
   const from=useRef(null)
   const scrolls=useRef({})
+  const prevHash=useRef(location.hash||'#/')
   const [,route='',id,setNum,mode]=hash.split('/')
   const item=byId[id]
   const quiz=sets[+id-1]
@@ -83,12 +105,14 @@ function App(){
   },[user])
   useEffect(()=>{
     history.scrollRestoration='manual'
-    function navigate(e){
-      const prev=new URL(e.oldURL).hash||'#/'
+    function navigate(){
+      const prev=prevHash.current
+      const next=location.hash||'#/'
       if(!prev.startsWith('#/hoc/')){
         scrolls.current[prev]=scrollY
-        if(location.hash.startsWith('#/hoc/'))from.current=prev
+        if(next.startsWith('#/hoc/'))from.current=prev
       }
+      prevHash.current=next
       setHash(location.hash);openHelp(null)
     }
     addEventListener('hashchange',navigate)
@@ -96,7 +120,11 @@ function App(){
   },[])
   useEffect(()=>{
     window.scrollTo(0,scrolls.current[hash||'#/']||0)
-    document.title=(student?item.title:tabs.find(t=>t[0]===active)?.[1]||'Bài đã lưu')+' · ChessPath'
+    const pageTitle=student
+      ?(set>0?'Bài '+(sets[set-1].ids.indexOf(item.id)+1)+' · Đề trộn '+pad(set):item.title)
+      :route==='de'&&quiz?'Đề trộn '+pad(quiz.n)
+      :(tabs.find(t=>t[0]===active)?.[1]||'Bài đã lưu')
+    document.title=pageTitle+' · ChessPath'
   },[hash])
   const back=def=>{location.hash=from.current||def}
   const complete=(item,n)=>update(u=>({...u,

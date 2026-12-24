@@ -1,13 +1,14 @@
 import {useEffect,useMemo,useState,useRef} from 'react'
 import {Chess} from 'chess.js'
 import {ArrowLeft,ArrowRight,Check,ChevronRight,ChevronLeft,ChevronsLeft,ChevronsRight,Play,Pause,Lightbulb,RotateCcw,Copy,Eye,RefreshCcw,List,GitBranch, CircleHelp, Trophy} from 'lucide-react'
-import {useApp,pad,weeks,sets,extra,games,puzzles,IconButton,DownloadButton,Save,Select,Tabs,levels,pathFor,Dialog,ItemRow,sequence,today,formatDay,dateKey} from './core'
+import {useApp,pad,weeks,sets,extra,games,puzzles,IconButton,DownloadButton,Save,Select,Tabs,levels,pathFor,Dialog,ItemRow,sequence,today,formatDay,dateKey,RichText} from './core'
 import {position,Board} from './board'
+const blackLessons=new Set(['L10','L16','L20','L24','L39','L41','L43'])
 
 function JournalForm({item}){
   const {user,update,openHelp}=useApp()
   const note=user.notes[item.id]||{}
-  const save=patch=>update(u=>({...u,notes:{...u.notes,[item.id]:{...note,date:today,...patch}}}))
+  const save=patch=>update(u=>({...u,notes:{...u.notes,[item.id]:{...(u.notes[item.id]||{}),date:today,...patch}}}))
   const field=(key,name)=><label className="field">{name}<textarea rows="2" value={note[key]||''} onChange={e=>save({[key]:e.target.value})}/></label>
   const puzzle=item.type==='puzzle'
   const start=user.done[item.id]||note.date||today
@@ -25,6 +26,7 @@ function JournalForm({item}){
 }
 
 function References({item}){
+  if(!item.reference)return null
   const [source,link,line,engine,depth,desc,diff]=item.reference
   return <details><summary>Nguồn và đối chiếu</summary>
     <p>{link?<a href={link} target="_blank" rel="noreferrer">{source}</a>:source}</p>
@@ -60,21 +62,24 @@ export function Studio({item,set,solved}){
   const [won,win]=useState(false)
   const [msg,message]=useState('')
   const [copied,copy]=useState(false)
-  const [flip,rotate]=useState(isPuzzle&&item.fen.split(' ')[1]==='b')
+  const [flip,rotate]=useState((isPuzzle&&item.fen.split(' ')[1]==='b')||(lesson&&blackLessons.has(item.id)))
   const [tab,setTab]=useState(0)
   const [list,openList]=useState(false)
   const [free,experiment]=useState(null)
   const [used,assist]=useState(false)
   const atEnd=ply===line.length
+  const copyTimer=useRef(null)
   const game=useMemo(()=>{
     const g=position(item.fen,line,ply)
     if(free)for (const san of free)g.move(san)
     return g
-  },[line,ply,free])
+  },[item.fen,line,ply,free])
   const note=line[ply-1]?.note||''
-  const pauseIndex=line.findIndex(m=>m.note?.includes('DỪNG LẠI'))+1
+  const finalNote=line.at(-1)?.note||item.explanation||''
+  const pauseIndex=useMemo(()=>line.findIndex(m=>m.note?.includes('DỪNG LẠI'))+1,[line])
   const predicting=isGame&&pauseIndex>0&&ply===pauseIndex&&!free
   const inTest=isPuzzle&&!reveal&&!won&&!free
+  const hasHiddenSummary=lesson&&!reveal&&!(atEnd&&line.length>0&&Boolean(note))
   const showMoves=!inTest&&!free
   const question=quiz&&!showMoves?quiz.prompt:item.question
   const movesRef=useRef(null)
@@ -85,14 +90,19 @@ export function Studio({item,set,solved}){
     const offset=active.offsetTop-box.scrollTop
     if(offset<0||offset+active.offsetHeight>box.clientHeight)box.scrollTop=active.offsetTop-box.clientHeight/2
   },[ply,tab,branch,free])
-  function go(p,playing=false){
-    jump(Math.max(0,Math.min(line.length,p)))
-    play(playing&&p<line.length&&p!==pauseIndex)
+  useEffect(()=>()=>clearTimeout(copyTimer.current),[])
+  function go(p,playing=false,{revealPuzzle=true,branchLine=line}={}){
+    const max=branchLine.length
+    const nextPly=Math.max(0,Math.min(max,p))
+    jump(nextPly)
+    play(playing&&nextPly<max&&nextPly!==pauseIndex)
     showHint(false);message('');setReply(false)
-    if(isPuzzle)show(true)
+    if(isPuzzle&&revealPuzzle)show(true)
   }
   function reset(){
-    go(0);choose(0);show(false);win(false);assist(false);experiment(null);setTab(0)
+    choose(0)
+    go(0,false,{revealPuzzle:false,branchLine:item.lines[0].moves})
+    show(false);win(false);assist(false);experiment(null);setTab(0)
   }
   function checkMove(m){
     if(!m){message('Nước đi không hợp lệ. Hãy chọn một ô được đánh dấu.');return}
@@ -124,25 +134,27 @@ export function Studio({item,set,solved}){
   },[reply,ply])
   useEffect(()=>{
     if(!auto)return
-    const t=setTimeout(()=>go(ply+1,true),1100)
+    const t=setTimeout(()=>go(ply+1,true),note?2200:1100)
     return ()=>clearTimeout(t)
-  },[auto,ply])
+  },[auto,ply,note])
   useEffect(()=>{
     if(week&&!quiz&&!practice)update(u=>({...u,last:item.id}))
   },[item.id])
   useEffect(()=>{
     function keyboard(e){
-      if(document.querySelector('dialog[open]')||e.target.closest('input,textarea,select')||free||reply||inTest)return
+      if(e.altKey||e.ctrlKey||e.metaKey||document.querySelector('dialog[open]')||e.target.closest('input,textarea,select')||free||reply||inTest)return
       if(e.key==='ArrowLeft'||e.key==='ArrowRight'){e.preventDefault();go(ply+(e.key==='ArrowLeft'?-1:1))}
     }
     window.addEventListener('keydown',keyboard)
     return ()=>window.removeEventListener('keydown',keyboard)
-  })
+  },[ply,line,free,reply,inTest,isPuzzle,pauseIndex])
   async function copyFen(){
+    const value=free?game.fen():item.fen
     try{
-      await navigator.clipboard.writeText(free?game.fen():item.fen)
-      copy(true);setTimeout(()=>copy(false),1600)
-    }catch{window.prompt('Sao chép FEN',free?game.fen():item.fen)}
+      await navigator.clipboard.writeText(value)
+      clearTimeout(copyTimer.current)
+      copy(true);copyTimer.current=setTimeout(()=>copy(false),1600)
+    }catch{window.prompt('Sao chép FEN',value)}
   }
   const title=lesson||isGame||!week?item.title:quiz?'Bài '+(index+1)+' trong 20':item.title
   const items=quiz?queue:week?week.items:queue
@@ -152,7 +164,7 @@ export function Studio({item,set,solved}){
   const toEnd=()=>{if(!done)complete(item,set);location.hash=nextURL}
   const num=week?(lesson?'Bài học '+item.num:item.id+' · Mức '+item.level+' · '+levels[item.level]):item.id
   const outcome=game.isCheckmate()?'Chiếu hết':game.isStalemate()?'Hòa pat':game.isDraw()?'Hòa':(game.turn()==='w'?'Trắng đi':'Đen đi')+(game.inCheck()?' · Đang bị chiếu':'')
-  const status=!free&&!line.length&&!reveal?'Đen tới lượt':outcome
+  const status=!free&&!line.length&&!reveal?(game.turn()==='w'?'Trắng đi':'Đen đi'):outcome
   return <section className="studio">
     <div className="studio-top">
       <button className="text-btn" onClick={()=>back(returnPath)}><ArrowLeft/>Quay lại</button>
@@ -160,8 +172,8 @@ export function Studio({item,set,solved}){
     </div>
     <div className="workspace">
       <div className="board-block">
-        {inTest&&<div className="mobile-prompt">{question}</div>}
-        {predicting&&<div className="mobile-prompt">{note.replace('DỪNG LẠI. ','')}</div>}
+        {inTest&&<div className="mobile-prompt"><RichText text={question}/></div>}
+        {predicting&&<div className="mobile-prompt"><RichText text={note.replace('DỪNG LẠI. ','')}/></div>}
         <div className="toolbar">
           <span><i className={'side-dot '+(game.turn()==='b'?'black':'')}/>{status}</span>
           <div className="push">
@@ -183,32 +195,39 @@ export function Studio({item,set,solved}){
             <IconButton title="Đến cuối" disabled={atEnd} onClick={()=>go(line.length)}><ChevronsRight/></IconButton>
             <small>{ply} / {line.length}</small>
           </div>:null}
-        <div aria-live="polite">{msg&&<p className="message">{msg}</p>}{hint&&<p className="message">Chọn quân trên ô {line[ply].uci.slice(0,2)}.</p>}</div>
+        <div aria-live="polite">{msg&&<p className="message">{msg}</p>}{hint&&line[ply]&&<p className="message">Chọn quân trên ô {line[ply].uci.slice(0,2)}.</p>}</div>
       </div>
       <div className="study-panel paper">
         <div className="row"><b className="accent">{num}</b><div className="push">{done&&<span className="complete"><Check/>Đã học</span>}<Save item={item}/></div></div>
         <h1>{title}</h1>
+        {lesson&&week?.subtitle&&<p className="lesson-sub"><RichText text={week.subtitle}/></p>}
         {isGame&&<p>{item.head.White} – {item.head.Black} · {item.head.Site}, {item.head.Date.slice(0,4)}</p>}
         <Tabs items={['Hướng dẫn','Nhật ký','Thế cờ']} value={tab} onChange={setTab}/>
         {tab===0?<div className="guide">
           {isGame?<>{!!pauseIndex&&!predicting&&<button className="text-btn" onClick={()=>{experiment(null);go(pauseIndex)}}><CircleHelp/>Đến câu hỏi dừng ván</button>}
             {atEnd&&<p>Kết quả {item.head.Result}</p>}</>:
-            <>{lesson&&item.num===1&&<p>{week.intro}</p>}
-            <div className={'prompt'+(inTest?' pc-prompt':'')}>{question}</div></>}
+            <>{lesson&&item.num===1&&<p><RichText text={week.intro}/></p>}
+            <div className={'prompt'+(inTest?' pc-prompt':'')}><RichText text={question}/></div></>}
           {free?<><p>Đi tự do cho cả hai bên. Chế độ này kiểm tra luật đi quân và không chấm điểm.</p>
             <div className="moves">{free.join('  ')}</div></>:
           <>
             {won&&<p className="success"><Trophy size={22}/>Đúng biến mẫu{used?' với gợi ý':''}!</p>}
             {inTest&&<div className="live" aria-live="polite">{reply?'Đúng! Đối thủ đang đáp…':ply?'Chính xác. Hãy đi tiếp.':'Chọn quân rồi chọn ô đích, hoặc kéo thả quân. Bàn cờ sẽ tự đi nước đáp trong biến mẫu.'}</div>}
-            {lesson&&!reveal&&<button className="btn pale" onClick={()=>show(true)}><Eye/>Xem giải thích</button>}
+            {hasHiddenSummary&&<button className="btn pale" onClick={()=>show(true)}><Eye/>Xem giải thích</button>}
             {showMoves&&<>
-              {note&&(!isPuzzle||branch>0)&&<div className={'annotation'+(predicting?' pc-prompt':'')}>{note.replace('DỪNG LẠI. ','')}</div>}
+              {note&&(!isPuzzle||branch>0)&&<div className={'annotation'+(predicting?' pc-prompt':'')}><RichText text={note.replace('DỪNG LẠI. ','')}/></div>}
               {predicting&&<><p>Thử đi trên bàn cờ trước khi xem nước tiếp theo.</p><button className="btn pale" onClick={()=>go(ply+1)}><Eye/>Xem nước đi trong ván</button></>}
-              {!branch&&lesson&&reveal&&!atEnd&&<p>{line.at(-1)?.note}</p>}
-              {!line.length&&reveal&&<p>{item.explanation}</p>}
-              {lesson&&item.num===2&&(atEnd||reveal)&&<p><b>Tự thực hành. </b>{week.task}</p>}
-              {isPuzzle&&<><p>{item.why}</p><References item={item}/></>}
-              {item.lines.length>1&&<Select title="Chọn biến" icon={<GitBranch size={17}/>} value={branch} onChange={v=>{choose(+v);go(item.lines[+v].fork);show(true);win(false)}}>
+              {lesson&&reveal&&!atEnd&&finalNote&&<p><RichText text={finalNote}/></p>}
+              {!line.length&&reveal&&item.explanation&&<p><RichText text={item.explanation}/></p>}
+              {lesson&&item.num===2&&(atEnd||reveal)&&<p><b>Tự thực hành. </b><RichText text={week.task}/></p>}
+              {isPuzzle&&<><p><RichText text={item.why}/></p><References item={item}/></>}
+              {item.lines.length>1&&<Select title="Chọn biến" icon={<GitBranch size={17}/>} value={branch} onChange={v=>{
+                const nextBranch=+v
+                const nextEntry=item.lines[nextBranch]
+                choose(nextBranch)
+                go(nextEntry.fork,false,{revealPuzzle:true,branchLine:nextEntry.moves})
+                show(true);win(false)
+              }}>
                 {item.lines.map((l,i)=><option key={i} value={i}>{i?'Nhánh '+i+' · '+sanLabel(item,l.fork,l.moves[l.fork]):'Biến chính'}</option>)}
               </Select>}
               {line.length>0&&<div className="moves" ref={movesRef}>{line.slice(0,isGame&&ply<=pauseIndex?pauseIndex:line.length).map((m,i)=><button key={i} title={m.note||undefined} className={(i+1===ply?'current ':'')+(m.note?'note':'')} onClick={()=>go(i+1)}>{sanLabel(item,i,m)}</button>)}</div>}
@@ -218,13 +237,13 @@ export function Studio({item,set,solved}){
               {!isPuzzle?<button className="btn primary" onClick={toEnd}><Check/>{done?(next?'Bài tiếp theo':'Trở lại danh sách'):'Hoàn thành'+(next?' và học tiếp':'')}</button>:
                 <><button className="btn primary" onClick={()=>location.hash=nextURL}>{next?'Bài tiếp theo':'Về danh sách'}<ArrowRight/></button>
                 {reveal&&!done&&<button className="text-btn" onClick={()=>complete(item,set)}><Check/>Đánh dấu đã học</button>}</>}
-              <button disabled={reply} className="text-btn" onClick={()=>{play(false);experiment([]);message('');showHint(false)}}>Đi tự do</button>
+              <button disabled={reply||(!line.length&&game.isGameOver())} className="text-btn" onClick={()=>{play(false);experiment([]);message('');showHint(false)}}>Đi tự do</button>
             </div>
           </>}
         </div>:tab===1?<JournalForm item={item}/>:<div className="resources">
           {item.promptFile&&<DownloadButton path={quiz?.file||item.promptFile}>Đề bài PGN</DownloadButton>}
           <DownloadButton path={quiz?.answers||item.file}>{isPuzzle?'Lời giải PGN':'Tải PGN'}</DownloadButton>
-          {item.head.Source&&<a className="text-btn" target="_blank" rel="noreferrer" href={item.head.Source}>Xem nguồn</a>}
+          {item.head?.Source&&<a className="text-btn" target="_blank" rel="noreferrer" href={item.head.Source}>Xem nguồn</a>}
           <p>Thế xuất phát</p><code>{item.fen}</code>
         </div>}
       </div>

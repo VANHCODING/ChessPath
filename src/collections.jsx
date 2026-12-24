@@ -1,12 +1,15 @@
-import {useState} from 'react'
+import {useMemo,useState} from 'react'
 import {ArrowLeft,ArrowRight,BookOpen,CalendarDays,ChevronRight,Download,Dices,NotebookPen,Play,Swords,Target,Check} from 'lucide-react'
-import {puzzles,weeks,games,extra,sets,byId,study,today,dateKey,formatDay,useApp,pad,norm,pathFor,levels,ItemRow,Empty,PageTitle,DownloadButton,SearchBox,Select,Tabs,Dialog,Thumb,exportCSV} from './core'
+import {puzzles,puzzleSearch,weeks,games,gameSearch,extra,sets,byId,study,today,dateKey,formatDay,useApp,pad,norm,pathFor,levels,ItemRow,Empty,PageTitle,DownloadButton,SearchBox,Select,Tabs,Dialog,Thumb,exportCSV} from './core'
 
 export function Practice(){
   const {user,view,setView}=useApp()
   const {tab=0,q='',week='',level='',status=''}=view.practice||{}
   const apply=change=>setView(v=>({...v,practice:{...v.practice,...change}}))
-  const matches=puzzles.filter(p=>(!level||p.level===level)&&(!week||p.week===+week)&&(!status||!!user.done[p.id]===(status==='done'))&&norm([p.id,p.title,p.question].join(' ')).includes(norm(q)))
+  const matches=useMemo(()=>{
+    const needle=norm(q)
+    return puzzles.filter(p=>(!level||p.level===level)&&(!week||p.week===+week)&&(!status||!!user.done[p.id]===(status==='done'))&&(!needle||puzzleSearch.get(p.id).includes(needle)))
+  },[level,week,status,q,user.done])
   return <>
     <PageTitle title="Luyện tập" desc="120 thế cờ từ nhận diện đến vận dụng.">
       {!tab&&<button disabled={!matches.length} className="btn primary" onClick={()=>location.hash=pathFor(matches[Math.floor(Math.random()*matches.length)])}><Dices/>Bài ngẫu nhiên</button>}
@@ -31,10 +34,11 @@ export function Practice(){
 export function Mixed({quiz}){
   const {user}=useApp()
   const done=user.mixed[quiz.n]||{}
+  const doneCount=quiz.ids.filter(id=>done[id]).length
   const first=quiz.ids.find(id=>!done[id])
   return <>
     <a className="text-btn" href="#/luyen-tap"><ArrowLeft/>Luyện tập</a>
-    <PageTitle title={'Đề trộn '+pad(quiz.n)} desc={Object.keys(done).length+'/20 bài đã học. '+quiz.prompt}>
+    <PageTitle title={'Đề trộn '+pad(quiz.n)} desc={doneCount+'/20 bài đã học. '+quiz.prompt}>
       <a className="btn primary" href={pathFor(byId[first||quiz.ids[0]],quiz.n)}><Play/>{first?'Vào làm bài':'Làm lại'}</a>
     </PageTitle>
     <div className="grid-list">{quiz.ids.map((id,i)=><a key={id} className="paper mixed" href={pathFor(byId[id],quiz.n)}><span className={'round '+(done[id]?'done':'')}>{done[id]?<Check/>:<Target/>}</span><b>Bài {pad(i+1)}</b>{id}<ChevronRight className="push"/></a>)}</div>
@@ -44,7 +48,10 @@ export function Mixed({quiz}){
 export function Games(){
   const {user,view,setView}=useApp()
   const q=view.games||''
-  const matches=games.filter(g=>norm([g.title,g.id,g.head.White,g.head.Black,g.head.Site,g.head.Date].join(' ')).includes(norm(q)))
+  const matches=useMemo(()=>{
+    const needle=norm(q)
+    return needle?games.filter(g=>gameSearch.get(g.id).includes(needle)):games
+  },[q])
   return <>
     <PageTitle title="Ván mẫu" desc="12 ván cờ có chú thích và câu hỏi dừng ván.">
       <SearchBox placeholder="Kỳ thủ, ván đấu, năm…" value={q} onChange={games=>setView(v=>({...v,games}))}/>
@@ -101,7 +108,7 @@ export function Library(){
       </>}
       <h3>Nguồn dữ liệu</h3>
       <p>84 bài từ <a href="https://database.lichess.org/#puzzles" target="_blank" rel="noreferrer">Lichess Open Database</a> (CC0). Biên bản ván mẫu từ PGN Mentor qua <a href="https://github.com/rozim/ChessData/tree/master/PgnMentor" target="_blank" rel="noreferrer">ChessData</a>. Các gợi ý Stockfish 19 là kết quả phân tích có sẵn.</p>
-      <p>Hình quân cờ <a target="_blank" rel="noreferrer" href="https://commons.wikimedia.org/wiki/File:Chess_klt45.svg">Cburnett</a> qua python-chess, giữ nguyên hình dáng theo <a target="_blank" rel="noreferrer" href="https://creativecommons.org/licenses/by-sa/3.0/">CC BY-SA 3.0</a>. 84 bài từ Lichess Open Database (CC0).</p>
+      <p>Hình quân cờ <a target="_blank" rel="noreferrer" href="https://commons.wikimedia.org/wiki/File:Chess_klt45.svg">Cburnett</a> qua python-chess, giữ nguyên hình dáng theo <a target="_blank" rel="noreferrer" href="https://creativecommons.org/licenses/by-sa/3.0/">CC BY-SA 3.0</a>.</p>
       <button className="text-btn" onClick={()=>openHelp('notation')}>Ký hiệu cờ vua <ArrowRight/></button>
       <details><summary>Giấy phép phần mềm và phông chữ</summary><pre>{LICENSES}</pre></details>
     </div>}
@@ -117,9 +124,15 @@ export function Journal({saved=false}){
     const d=[1,7,30].find(d=>!user.notes[id]?.['d'+d])
     if(d)return dateKey(d,user.done[id]||time(id))
   }
-  const items=saved?user.saved:all.filter(id=>!tab||due(id)<=today).sort((a,b)=>time(b).localeCompare(time(a)))
+  const items=saved
+    ?user.saved.filter(id=>byId[id])
+    :all.filter(id=>{
+      if(!tab)return true
+      const d=due(id)
+      return Boolean(d&&d<=today)
+    }).sort((a,b)=>tab?due(a).localeCompare(due(b)):time(b).localeCompare(time(a)))
   const total=puzzles.filter(p=>user.done[p.id]).length
-  const scores=Object.values(user.notes).filter(n=>typeof n.score==='number')
+  const scores=puzzles.map(p=>user.notes[p.id]).filter(n=>typeof n?.score==='number')
   return <>
     <PageTitle title={saved?'Bài đã lưu':'Nhật ký học tập'} desc={saved?'Mở lại bài học và thế cờ đã đánh dấu.':'Tiến độ và ghi chú được lưu trên trình duyệt này.'}>
       {!saved&&<button className="btn secondary" onClick={()=>exportCSV(user)}><Download/>Xuất nhật ký CSV</button>}

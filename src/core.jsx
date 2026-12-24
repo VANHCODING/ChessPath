@@ -9,6 +9,8 @@ export const puzzles = study.filter(x=>x.type==='puzzle')
 export const byId=Object.fromEntries([...study,...games,...extra].map(x=>[x.id,x]))
 export const pad=n=>String(n).padStart(2,'0')
 export const norm=s=>s.toLowerCase().normalize('NFD').replace(/\p{M}/gu,'').replaceAll('đ','d')
+export const puzzleSearch=new Map(puzzles.map(p=>[p.id,norm([p.id,p.title,p.question].join(' '))]))
+export const gameSearch=new Map(games.map(g=>[g.id,norm([g.title,g.id,g.head.White,g.head.Black,g.head.Site,g.head.Date].join(' '))]))
 export const app=createContext(null)
 export const useApp=()=>useContext(app)
 export const levels={A:'Nhận diện',B:'Tính biến',C:'Vận dụng'}
@@ -24,15 +26,21 @@ export const today=dateKey()
 export const daily=byId[['B007','B005','B018','B004','B021','B092','B095','B025'][Math.floor(Date.parse(today)/86400000)%8]]
 export const sequence=s=>s?sets[s-1]?.ids.map(id=>byId[id]):study
 export const pathFor=(x,set)=>'#/hoc/'+x.id+(set?'/'+set:'')
-export const sourceBytes=()=>Uint8Array.from(atob(window.sourceZip),c=>c.charCodeAt(0))
-export function download(name,content,mime='application/octet-stream'){
+let cachedZip=null
+function sourceBytes(){
+  if(!HAS_FILES||!window.sourceZip) return new Uint8Array(0)
+  if(!cachedZip) cachedZip=Uint8Array.from(atob(window.sourceZip),c=>c.charCodeAt(0))
+  return cachedZip
+}
+function download(name,content,mime='application/octet-stream'){
   const a=document.createElement('a')
   a.href=URL.createObjectURL(new Blob([content],{type:mime}))
   a.download=name
   a.click()
   setTimeout(()=>URL.revokeObjectURL(a.href),30000)
 }
-export function original(path){
+function original(path){
+  if(!HAS_FILES||!window.sourceZip) return
   if(path==='CHESS.zip') return download(path,sourceBytes(),'application/zip')
   const data=unzipSync(sourceBytes(),{filter:f=>f.name===path||f.name.endsWith('/'+path)})
   const file=Object.keys(data)[0]
@@ -47,8 +55,8 @@ export function exportCSV(user){
   const quote=value=>'"'+String(value??'').replace(/^\s*[=+\-@]/,"'$&").replaceAll('"','""')+'"'
   download('Nhat-ky-ChessPath.csv','\ufeff'+rows.map(r=>r.map(quote).join(',')).join('\r\n'),'text/csv;charset=utf-8')
 }
-export function IconButton({title,children,className='',...props}){
-  return <button title={title} aria-label={title} className={'icon-btn '+className} {...props}>{children}</button>
+export function IconButton({title,children,className='',type='button',...props}){
+  return <button type={type} title={title} aria-label={title} className={'icon-btn '+className} {...props}>{children}</button>
 }
 export function Save({item}){
   const {user,update}=useApp()
@@ -69,12 +77,15 @@ export function SearchBox({value,onChange,placeholder}){
 }
 export function Dialog({title,close,children}){
   const ref=useRef(null)
+  const backdrop=useRef(false)
   useEffect(()=>{
     const d=ref.current
-    d.showModal()
-    return ()=>d.close()
+    if(d&&!d.open)d.showModal()
+    return ()=>{if(d?.open)d.close()}
   },[])
-  return <dialog aria-label={title} ref={ref} onCancel={e=>{e.preventDefault();close()}} onClick={e=>{if(e.target===ref.current)close()}}>
+  return <dialog aria-label={title} ref={ref} onCancel={e=>{e.preventDefault();close()}}
+    onPointerDown={e=>{backdrop.current=e.target===ref.current}}
+    onClick={e=>{if(backdrop.current&&e.target===ref.current)close();backdrop.current=false}}>
     <div><div className="dialog-heading"><h2>{title}</h2><IconButton title="Đóng" onClick={close}><X/></IconButton></div>{children}</div>
   </dialog>
 }
@@ -102,5 +113,32 @@ export function PageTitle({title,desc,children}){
   return <div className="page-title"><div><h1>{title}</h1>{desc&&<p>{desc}</p>}</div>{children}</div>
 }
 export function Tabs({items,value,onChange}){
-  return <div className="tabs">{items.map((name,i)=><button key={name} className={value===i?'active':''} onClick={()=>onChange(i)}>{name}</button>)}</div>
+  return <div className="tabs" role="tablist">{items.map((name,i)=><button key={name} type="button" role="tab" aria-selected={value===i} className={value===i?'active':''} onClick={()=>onChange(i)}>{name}</button>)}</div>
+}
+const xrefRe=/(\b[Bb]ài\s+)(\d{3})(?:(\s*(?:và|[–-])\s*)(\d{3}))?\b|\b(V(?:0[1-9]|1[0-2]))\b|(Hai Xe cầu thang)/g
+export function RichText({text}){
+  if(!text)return null
+  const out=[]
+  let last=0,k=0
+  for(const m of text.matchAll(xrefRe)){
+    if(m.index>last)out.push(text.slice(last,m.index))
+    if(m[2]){
+      const a=byId['B'+m[2]]
+      out.push(a?<a key={k++} className="inline-link" href={pathFor(a)}>{m[1]+m[2]}</a>:m[1]+m[2])
+      if(m[3]&&m[4]){
+        out.push(m[3])
+        const b=byId['B'+m[4]]
+        out.push(b?<a key={k++} className="inline-link" href={pathFor(b)}>{m[4]}</a>:m[4])
+      }
+    }else if(m[5]){
+      const g=byId[m[5]]
+      out.push(g?<a key={k++} className="inline-link" href={pathFor(g)}>{m[5]}</a>:m[5])
+    }else{
+      const ex=byId.M01
+      out.push(ex?<a key={k++} className="inline-link" href={pathFor(ex)}>{m[6]}</a>:m[6])
+    }
+    last=m.index+m[0].length
+  }
+  if(last<text.length)out.push(text.slice(last))
+  return out
 }
