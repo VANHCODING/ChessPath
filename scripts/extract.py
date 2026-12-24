@@ -1,4 +1,4 @@
-"""Regenerate the course from the training archive and the 24 topic descriptions."""
+"""Regenerate the course from the training archive and the 8 topic descriptions."""
 import csv
 import io
 import json
@@ -10,11 +10,11 @@ import chess.pgn
 
 out = Path(__file__).resolve().parents[1] / 'data'
 topics = json.loads((out/'topics.json').read_text(encoding='utf8'))
-assert [t['n'] for t in topics] == list(range(1,25))
+assert [t['n'] for t in topics] == list(range(1,9))
 with zipfile.ZipFile(out/'CHESS.zip') as archive:
     base = next(name for name in archive.namelist() if name.endswith('/00_BAT_DAU.txt')).removesuffix('00_BAT_DAU.txt')
     files = {name[len(base):]:archive.read(name).decode('utf-8-sig') for name in archive.namelist() if name.startswith(base)}
-    assert len(files) == len(archive.namelist()) == 103
+    assert len(files) == len(archive.namelist()) == 87
 
 def rows(name):
     return list(csv.reader(io.StringIO(files[name])))
@@ -28,7 +28,7 @@ def read_games(path):
     return games
 
 pgn = {path: read_games(path) for path in sorted(files) if path.endswith('.pgn')}
-assert len(pgn) == 98
+assert len(pgn) == 82
 
 def grouped(prefix):
     return [(path, game) for path, games in pgn.items() if path.startswith(prefix) for game in games]
@@ -74,32 +74,41 @@ table = rows('Bang_tra_va_nhat_ky.csv')
 references = rows('Nguon_va_doi_chieu.csv')
 fen = dict(r.split(maxsplit=1) for r in files['FEN_120_bai.txt'].splitlines() if r.strip())
 assert len(answers) == len(questions) == len(old) == len(fen) == len(table)-1 == len(references)-1 == 120
-assert len(lessons) == 48
 
-for w,topic in enumerate(topics):
+puzzles_by_week = {w: [] for w in range(1, 9)}
+for i in range(120):
+    code = f'B{i+1:03d}'
+    path, g = answers[i]
+    qpath, q = questions[i]
+    r = table[i+1]
+    ref = references[i+1]
+    a = old[i]
+    wk = int(r[1])
+    assert code == r[0] == ref[0] == g.headers['PuzzleId'] == q.headers['PuzzleId']
+    assert r[6] == fen[code] == g.headers['FEN'] == q.headers['FEN'] == a['fen']
+    assert a['uci'] == [m.uci() for m in g.mainline_moves()]
+    assert 1 <= wk <= 8 and r[2] == topics[wk-1]['title']
+    puzzle = record(path, g, code, 'puzzle')
+    puzzle.update(question=r[5], week=wk, level=r[3], title=r[2], why=a['why'],
+                  reference=ref[1:], promptFile=qpath,
+                  originalPrompt=' '.join(q.comments), comparison=a['alt'], sample=a['line'])
+    puzzles_by_week[wk].append(puzzle)
+
+total_lessons = 0
+for w, topic in enumerate(topics):
     items = []
-    for k in range(2):
-        path, g = lessons[w*2+k]
-        lesson = record(path, g, f'L{w*2+k+1:02d}', 'lesson')
+    week_lessons = grouped(f'03_Vi_du/Tuan_{w+1:02d}.pgn')
+    for k, (path, g) in enumerate(week_lessons):
+        code = g.headers['LessonId']
+        lesson = record(path, g, code, 'lesson')
         lesson.update(week=w+1, num=k+1)
         items.append(lesson)
-    for i in range(w*5, w*5+5):
-        code = f'B{i+1:03d}'
-        path, g = answers[i]
-        qpath, q = questions[i]
-        r = table[i+1]
-        ref = references[i+1]
-        a = old[i]
-        assert code == r[0] == ref[0] == g.headers['PuzzleId'] == q.headers['PuzzleId']
-        assert r[6] == fen[code] == g.headers['FEN'] == q.headers['FEN'] == a['fen']
-        assert a['uci'] == [m.uci() for m in g.mainline_moves()]
-        assert int(r[1]) == w+1 and r[2] == topic['title']
-        puzzle = record(path, g, code, 'puzzle')
-        puzzle.update(question=r[5], week=w+1, level=r[3], title=r[2], why=a['why'],
-                      reference=ref[1:], promptFile=qpath,
-                      originalPrompt=' '.join(q.comments), comparison=a['alt'], sample=a['line'])
-        items.append(puzzle)
+        total_lessons += 1
+    items.extend(puzzles_by_week[w+1])
     weeks.append(dict(**topic, items=items))
+
+assert total_lessons == 54
+assert sum(len(v) for v in puzzles_by_week.values()) == 120
 
 sets = []
 for s in range(1, 7):
@@ -117,9 +126,19 @@ for s in range(1, 7):
 assert sorted(c for s in sets for c in s['ids']) == sorted(fen)
 
 games = [record(path, g, f'V{i+1:02d}', 'game') for i,(path,g) in enumerate(grouped('04_'))]
-extras = [record(path, g, f'M{i+1:02d}', 'extra')
-          for i,(path,g) in enumerate(grouped('05_'))]
-assert len(games) == 12 and len(extras) == 25
+bonus = []
+for i, (path, g) in enumerate(grouped('05_Mo_rong/12_the_bo_sung.pgn')):
+    ex = record(path, g, g.headers.get('LessonId', f'M{i+1:02d}'), 'extra')
+    ex['group'] = 'bonus'
+    bonus.append(ex)
+openings = []
+for i, (path, g) in enumerate(grouped('05_Mo_rong/14_nhanh_khai_cuoc.pgn')):
+    ex = record(path, g, f'M{i+12:02d}', 'extra')
+    ex['group'] = 'opening'
+    openings.append(ex)
+extras = bonus + openings
+assert len(bonus) == 12 and len(openings) == 14
+assert len(games) == 12 and len(extras) == 26
 
 course = dict(weeks=weeks, games=games, extra=extras, sets=sets, csv=table[0], refLabels=references[0])
 (out/'course.json').write_text(json.dumps(course,ensure_ascii=False,separators=(',',':')),encoding='utf8')

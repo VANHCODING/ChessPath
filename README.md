@@ -4,21 +4,21 @@ Mở **index.html** bằng Chrome, Edge hoặc Firefox để học ngay. Có th�
 
 ## Cách học
 
-1. Chọn **Bắt đầu học** hoặc mở một trong 24 tuần. Mỗi tuần có hai bài minh họa và năm bài tập.
+1. Chọn **Bắt đầu học** hoặc mở một trong 8 tuần. Mỗi tuần gồm nhóm bài học trọng tâm và bài tập thực hành theo 3 mức A/B/C.
 2. Chọn quân rồi chọn ô đích hoặc kéo thả. Chọn Vua rồi chọn ô Vua sẽ đến để nhập thành. Khi Tốt đến hàng cuối, chọn quân muốn phong.
 3. Trong bài học, bấm **Tự chạy**, chọn một nước cụ thể hoặc dùng hai phím mũi tên trái và phải để xem từng lượt. Khi con trỏ đang ở bàn cờ, các phím mũi tên giúp chuyển giữa các ô. Dùng Enter hoặc Space để chọn ô.
 4. Trong bài tập, tự tìm nước đi của bên đến lượt. Bàn cờ đi nước đáp theo biến mẫu. Chọn **Gợi ý** để xem quân cần đi hoặc **Xem lời giải** để đối chiếu. **Đi tự do** cho phép thử nước hợp lệ cho cả hai bên. Ứng dụng chỉ kiểm tra luật và so sánh với dữ liệu đã cho. Gợi ý Stockfish 19 là dữ liệu tham khảo có sẵn trong bảng gốc.
 5. Trong **Ván mẫu**, phát tự động sẽ dừng ở câu hỏi. Hãy đoán nước tiếp theo trước khi xem nước đi trong ván.
 6. **Nhật ký** ở từng bài cho phép ghi ứng viên, dự kiến đáp trả, tự chấm trên thang 3 và đánh dấu các lần ôn sau 1, 7 và 30 ngày. Trang **Nhật ký** xuất bảng CSV có đủ 120 dòng bài tập. Ghi chú cho ví dụ và ván mẫu chỉ lưu trong trình duyệt.
-7. **Thư viện** có 14 nhánh khai cuộc và 11 thế bổ sung. Bản ngoại tuyến cho phép tải bộ luyện tập 103 tệp. Thẻ **Thế cờ** có mã FEN để bạn đọc lại vị trí xuất phát.
+7. **Thư viện** có 14 nhánh khai cuộc và 12 thế bổ sung (gồm cả thế Tượng và Mã nâng cao `L26`). Bản ngoại tuyến cho phép tải bộ luyện tập 87 tệp. Thẻ **Thế cờ** có mã FEN để bạn đọc lại vị trí xuất phát.
 
 Dữ liệu cá nhân lưu bằng localStorage. Hãy mở web theo cùng một cách trong cùng trình duyệt để tiếp tục học. Đổi trình duyệt, đường dẫn hoặc chuyển giữa tệp cục bộ và máy chủ có thể tạo vùng lưu khác. Xóa dữ liệu trang sẽ xóa tiến độ. Ứng dụng không có tài khoản đám mây.
 
 ## Mã nguồn và dữ liệu
 
 - `src/` chứa các thành phần React, bộ kiểm tra nước đi dùng chess.js và giao diện tiếng Việt.
-- `data/course.json` chứa 205 nội dung riêng biệt và thứ tự 6 đề ôn tập. Các đề dùng lại mã bài gốc.
-- `data/CHESS.zip` chứa 98 tệp PGN, hai bảng CSV, hai tệp văn bản và bàn cờ HTML. `data/topics.json` chứa mô tả và nhiệm vụ từng tuần. Tuần 1 học chiếu hết cơ bản, tuần 10–13 học tàn cuộc chuyên sâu.
+- `data/course.json` chứa 212 nội dung riêng biệt (54 bài học, 120 bài tập, 12 ván mẫu, 26 mục Thư viện) và thứ tự 6 đề ôn tập. Các đề dùng lại mã bài gốc.
+- `data/CHESS.zip` chứa 82 tệp PGN, hai bảng CSV, hai tệp văn bản và bàn cờ HTML. `data/topics.json` chứa mô tả và nhiệm vụ từng tuần. Tuần 1 học nền tảng và chiếu hết cơ bản, tuần 4 học khai cuộc thực chiến, tuần 7 học tàn cuộc thiết yếu.
 - `assets/` chứa ảnh minh họa, biểu tượng và mô tả tạo ảnh. Hình quân cờ Cburnett trong `data/*.svg` được giữ nguyên từ tài liệu, theo [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/). Thư viện có mục ghi công chi tiết.
 
 ### Dựng lại trang

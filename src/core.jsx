@@ -5,6 +5,7 @@ import course from '../data/course.json'
 
 export const {weeks,games,extra,sets}=course
 export const study = weeks.flatMap(w=>w.items)
+export const lessons = study.filter(x=>x.type==='lesson')
 export const puzzles = study.filter(x=>x.type==='puzzle')
 export const byId=Object.fromEntries([...study,...games,...extra].map(x=>[x.id,x]))
 export const pad=n=>String(n).padStart(2,'0')

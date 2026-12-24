@@ -1,7 +1,7 @@
 {
   "name": "chesspath",
   "version": "1.0.0",
-  "description": "Lộ trình học cờ vua 24 tuần",
+  "description": "Lộ trình học cờ vua 8 tuần",
   "scripts": {
     "test": "node scripts/verify.mjs",
     "build": "node scripts/build.mjs",

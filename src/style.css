@@ -115,6 +115,7 @@ nav [aria-current]:after{content:'';position:absolute;left:0;right:0;bottom:-1px
 .week-open{padding:0 24px 22px}
 .week-open .text-btn{margin-top:16px}
 .week-open>p{margin-top:0;font-size:14px}
+.week-group{font-size:12px;text-transform:uppercase;letter-spacing:.4px;color:var(--muted);margin:14px 0 6px;font-weight:700}
 .side-col{display:grid;gap:19px;min-width:0}
 .daily,.method{padding:21px 23px 23px}
 .daily h2,.method h3{font-size:19px;letter-spacing:-.45px;display:flex;align-items:center;gap:9px}

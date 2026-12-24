@@ -1,6 +1,6 @@
 import {useMemo,useState,useEffect} from 'react'
 import {CalendarDays, BookOpen, Puzzle, Zap, Play, ChevronDown,Check, Target, Maximize2, ArrowRight,Lightbulb, ListFilter, RotateCcw, Trophy, BookOpenText} from 'lucide-react'
-import {daily,study,byId,useApp,pad,weeks,Thumb,Select,ItemRow,pathFor,RichText} from './core'
+import {daily,study,lessons,puzzles,byId,useApp,pad,weeks,Thumb,Select,ItemRow,pathFor,RichText} from './core'
 import {Board,position} from './board'
 
 function Daily(){
@@ -54,7 +54,7 @@ export function Home(){
       <div className="hero-copy">
         <h1>Cờ vua từ A đến Z</h1>
         <div className="facts">
-          <span><CalendarDays/>24 tuần</span><span><BookOpen/>48 bài học</span><span><Puzzle/>120 bài tập</span>
+          <span><CalendarDays/>{weeks.length} tuần</span><span><BookOpen/>{lessons.length} bài học</span><span><Puzzle/>{puzzles.length} bài tập</span>
         </div>
         <div className="progress-line"><div className="progress"><div style={{width:pct+'%'}}/></div>{pct}% hoàn thành</div>
         <div className="actions">
@@ -71,25 +71,31 @@ export function Home(){
           </Select>
         </div>
         {visible.map(w=>{
+          const weekLessons=w.items.filter(x=>x.type==='lesson')
+          const weekPuzzles=w.items.filter(x=>x.type==='puzzle')
+          const totalItems=w.items.length
           const done=w.items.filter(x=>user.done[x.id]).length
           const open=expanded===w.n
           return <article key={w.n} className={'week paper'+(open?' expanded':'')}>
             <button className="week-top" aria-expanded={open} onClick={()=>change({expanded:open?0:w.n})}>
               <Thumb n={w.n}/>
               <div className="week-info">
-                <div className="week-label"><span>Tuần {pad(w.n)}</span><i className="bullet"/>{w.section}{done>0&&done<7&&<span className="compact-count">{done}/7</span>}</div>
+                <div className="week-label"><span>Tuần {pad(w.n)}</span><i className="bullet"/>{w.section}{done>0&&done<totalItems&&<span className="compact-count">{done}/{totalItems}</span>}</div>
                 <h3>{w.title}</h3>
                 {w.subtitle&&<div className="week-sub">{w.subtitle}</div>}
-                <div className="week-meta"><span><BookOpen/>2 bài học</span><span><Puzzle/>5 bài tập</span></div>
+                <div className="week-meta"><span><BookOpen/>{weekLessons.length} bài học</span><span><Puzzle/>{weekPuzzles.length} bài tập</span></div>
               </div>
               <span className="week-tail">
-                {done===7?<span className="finished"><Check size={18}/></span>:<span className="counter"><svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="18"/><circle cx="20" cy="20" r="18" pathLength="7" strokeDasharray={done+' 7'}/></svg>{done}/7</span>}
+                {done===totalItems?<span className="finished"><Check size={18}/></span>:<span className="counter"><svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="18"/><circle cx="20" cy="20" r="18" pathLength={totalItems} strokeDasharray={done+' '+totalItems}/></svg>{done}/{totalItems}</span>}
                 <ChevronDown size={20}/>
               </span>
             </button>
             {open&&<div className="week-open">
               <p><RichText text={w.intro}/></p>
-              {w.items.map(x=><ItemRow item={x} key={x.id} meta={x.type==='lesson'?'Bài học '+x.num:x.id+' · Mức '+x.level}/>)}
+              <h4 className="week-group">Bài học ({weekLessons.length})</h4>
+              {weekLessons.map(x=><ItemRow item={x} key={x.id} meta={'Bài học '+x.num}/>)}
+              <h4 className="week-group">Bài tập ({weekPuzzles.length})</h4>
+              {weekPuzzles.map(x=><ItemRow item={x} key={x.id} meta={x.id+' · Mức '+x.level}/>)}
               <a className="text-btn" href={pathFor(w.items.find(x=>!user.done[x.id])||w.items[0])}>Vào học tuần {pad(w.n)} <ArrowRight/></a>
             </div>}
           </article>

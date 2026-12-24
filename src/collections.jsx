@@ -1,6 +1,6 @@
 import {useMemo,useState} from 'react'
 import {ArrowLeft,ArrowRight,BookOpen,CalendarDays,ChevronRight,Download,Dices,NotebookPen,Play,Swords,Target,Check} from 'lucide-react'
-import {puzzles,puzzleSearch,weeks,games,gameSearch,extra,sets,byId,study,today,dateKey,formatDay,useApp,pad,norm,pathFor,levels,ItemRow,Empty,PageTitle,DownloadButton,SearchBox,Select,Tabs,Dialog,Thumb,exportCSV} from './core'
+import {lessons,puzzles,puzzleSearch,weeks,games,gameSearch,extra,sets,byId,today,dateKey,formatDay,useApp,pad,norm,pathFor,levels,ItemRow,Empty,PageTitle,DownloadButton,SearchBox,Select,Tabs,Dialog,Thumb,exportCSV} from './core'
 
 export function Practice(){
   const {user,view,setView}=useApp()
@@ -94,16 +94,18 @@ export function Help({topic,close}){
 export function Library(){
   const {view,setView,openHelp}=useApp()
   const tab=view.library||0
+  const openings=extra.filter(x=>x.group==='opening')
+  const bonus=extra.filter(x=>x.group!=='opening')
   return <>
-    <PageTitle title="Thư viện" desc="14 nhánh khai cuộc và 11 thế cờ bổ sung.">
+    <PageTitle title="Thư viện" desc={`${openings.length} nhánh khai cuộc và ${bonus.length} thế cờ bổ sung.`}>
       <DownloadButton path="CHESS.zip">Tải bộ luyện tập</DownloadButton>
     </PageTitle>
     <Tabs items={['Khai cuộc','Thế bổ sung',HAS_FILES?'Tệp và nguồn':'Nguồn']} value={tab} onChange={library=>setView(v=>({...v,library}))}/>
-    {tab<2?<div className="grid-list">{(tab===0?extra.slice(11):extra.slice(0,11)).map((x,i)=><ItemRow item={x} key={x.id} meta={(tab===0?'Khai cuộc ':'Thế bổ sung ')+pad(i+1)} save/>)}</div>:
+    {tab<2?<div className="grid-list">{(tab===0?openings:bonus).map((x,i)=><ItemRow item={x} key={x.id} meta={(tab===0?'Khai cuộc ':'Thế bổ sung ')+pad(i+1)} save/>)}</div>:
     <div className="paper source-list">
       {HAS_FILES&&<>
         <h3>Bộ luyện tập</h3>
-        <p>98 tệp PGN, hai bảng CSV, hai tệp văn bản và một bàn cờ ngoại tuyến. Bảng đối chiếu có chứa lời giải.</p>
+        <p>82 tệp PGN, hai bảng CSV, hai tệp văn bản và một bàn cờ ngoại tuyến. Bảng đối chiếu có chứa lời giải.</p>
         <div className="actions">{['00_BAT_DAU.txt','FEN_120_bai.txt','Bang_tra_va_nhat_ky.csv','Nguon_va_doi_chieu.csv','Luyen_co_offline.html'].map(path=><DownloadButton key={path} path={path}>{path}</DownloadButton>)}</div>
       </>}
       <h3>Nguồn dữ liệu</h3>
@@ -139,8 +141,8 @@ export function Journal({saved=false}){
     </PageTitle>
     {!saved&&<>
       <div className="stats paper">
-        <div><BookOpen/><b>{study.filter(i=>i.type==='lesson'&&user.done[i.id]).length}/48</b>Bài học</div>
-        <div><Target/><b>{total}/120</b>Bài tập</div>
+        <div><BookOpen/><b>{lessons.filter(i=>user.done[i.id]).length}/{lessons.length}</b>Bài học</div>
+        <div><Target/><b>{total}/{puzzles.length}</b>Bài tập</div>
         <div><Swords/><b>{games.filter(i=>user.done[i.id]).length}/12</b>Ván mẫu</div>
         <div><NotebookPen/><b>{scores.length?scores.reduce((t,n)=>t+n.score,0)+'/'+scores.length*3:'–'}</b>Điểm tự chấm</div>
       </div>

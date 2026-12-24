@@ -24,6 +24,7 @@ function slimItem(x,hasFiles){
   if(x.week!=null) o.week=x.week
   if(x.num!=null) o.num=x.num
   if(x.level!=null) o.level=x.level
+  if(x.group) o.group=x.group
   if(x.explanation) o.explanation=x.explanation
   if(x.why) o.why=x.why
   if(x.reference) o.reference=x.reference

@@ -3,7 +3,7 @@ import {Chess} from 'chess.js'
 import {ArrowLeft,ArrowRight,Check,ChevronRight,ChevronLeft,ChevronsLeft,ChevronsRight,Play,Pause,Lightbulb,RotateCcw,Copy,Eye,RefreshCcw,List,GitBranch, CircleHelp, Trophy} from 'lucide-react'
 import {useApp,pad,weeks,sets,extra,games,puzzles,IconButton,DownloadButton,Save,Select,Tabs,levels,pathFor,Dialog,ItemRow,sequence,today,formatDay,dateKey,RichText} from './core'
 import {position,Board} from './board'
-const blackLessons=new Set(['L10','L16','L20','L24','L39','L41','L43'])
+const blackLessons=new Set(['L10','L16','L20','L24','L39','L41','L43','L49'])
 
 function JournalForm({item}){
   const {user,update,openHelp}=useApp()
@@ -46,6 +46,7 @@ export function Studio({item,set,solved}){
   const lesson=item.type==='lesson'
   const isGame=item.type==='game'
   const week=weeks[item.week-1]
+  const lastLessonNum=week?week.items.filter(x=>x.type==='lesson').length:0
   const quiz=sets[set-1]
   const practice=isPuzzle&&!set&&origin==='#/luyen-tap'
   const queue=isGame?games:item.type==='extra'?extra:practice?puzzles:sequence(set)
@@ -219,7 +220,7 @@ export function Studio({item,set,solved}){
               {predicting&&<><p>Thử đi trên bàn cờ trước khi xem nước tiếp theo.</p><button className="btn pale" onClick={()=>go(ply+1)}><Eye/>Xem nước đi trong ván</button></>}
               {lesson&&reveal&&!atEnd&&finalNote&&<p><RichText text={finalNote}/></p>}
               {!line.length&&reveal&&item.explanation&&<p><RichText text={item.explanation}/></p>}
-              {lesson&&item.num===2&&(atEnd||reveal)&&<p><b>Tự thực hành. </b><RichText text={week.task}/></p>}
+              {lesson&&item.num===lastLessonNum&&(atEnd||reveal)&&<p><b>Tự thực hành. </b><RichText text={week.task}/></p>}
               {isPuzzle&&<><p><RichText text={item.why}/></p><References item={item}/></>}
               {item.lines.length>1&&<Select title="Chọn biến" icon={<GitBranch size={17}/>} value={branch} onChange={v=>{
                 const nextBranch=+v
